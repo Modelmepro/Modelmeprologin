@@ -1,0 +1,2 @@
+export const WELCOME =
+  "You did it! you made a huge move for yourself to create the version you always knew you were. This platform will guide you with each lesson, each challenge and you will gain access to connect with other models in our platform. You will also see an inside feed private just for our team to inspire and support one another through each task. We don't focus on praise as much as connection. If you like someone's picture reach out and get to know them, you may be working together on a shoot, you never know.";
