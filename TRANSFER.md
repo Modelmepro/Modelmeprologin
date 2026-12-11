@@ -21,13 +21,13 @@ The dev server is http://127.0.0.1:5173.
 
 ## Accounts
 
-Accounts use the Supabase project https://jrrtwivctarfsjoftfaf.supabase.co
+Accounts use the Supabase project https://lscfldoykavmsuaxwhqj.supabase.co
 
 Put only the publishable key in a gitignored `.env.local`. That file is not in this zip. `.gitignore` already ignores `*.local`.
 
 ```bash
-VITE_SUPABASE_URL=https://jrrtwivctarfsjoftfaf.supabase.co
-VITE_SUPABASE_ANON_KEY=sb_publishable_1VZWFdo8f23hfRq5ZJ3gEA_DAs3F3jT
+VITE_SUPABASE_URL=https://lscfldoykavmsuaxwhqj.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_MbF8e90hSRIcTQo5HwMENg_aTVtrvud
 ```
 
 Restart `npm run dev` after you create `.env.local`. Do not commit `.env.local`. Do not put a service-role key in the client, in `.env.local`, or in a commit.
