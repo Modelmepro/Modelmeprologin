@@ -279,6 +279,7 @@ export function AdminHomePage() {
   const [nextMaster, setNextMaster] = useState("");
   const [authCode, setAuthCode] = useState("");
   const [totp, setTotp] = useState<StoredTotp>(() => ensureTotp());
+  const [showSetupSecret, setShowSetupSecret] = useState(false);
   const [preview, setPreview] = useState<{ courseSlug: string; lessonSlug: string } | null>(null);
   const [courseTitle, setCourseTitle] = useState<{ slug: string; title: string } | null>(null);
   const [planSlug, setPlanSlug] = useState(() => orderedCourses(courses)[0]?.slug ?? "");
@@ -390,6 +391,7 @@ export function AdminHomePage() {
       return;
     }
     setTotp(saved);
+    setShowSetupSecret(false);
     setAuthCode("");
     setError("");
     setNote("Authenticator is ready. The master code is unchanged.");
@@ -500,12 +502,24 @@ export function AdminHomePage() {
           </>
         ) : (
           <>
-            <p>Add Model Me Pro in an authenticator app. Scan this code or type the secret. It stays on this page until the first code matches.</p>
+            <p>Add Model Me Pro in an authenticator app. Scan this code to pair it. It stays on this page until the first code matches.</p>
             <AuthenticatorQr value={otpauthUri(totp.secret)} />
             <p>
-              Setup secret
-              <code className="totp-secret">{formatSecret(totp.secret)}</code>
+              <button
+                type="button"
+                className="btn btn-line"
+                aria-expanded={showSetupSecret}
+                onClick={() => setShowSetupSecret((current) => !current)}
+              >
+                {showSetupSecret ? "Hide setup secret" : "Show setup secret"}
+              </button>
             </p>
+            {showSetupSecret ? (
+              <p>
+                Setup secret
+                <code className="totp-secret">{formatSecret(totp.secret)}</code>
+              </p>
+            ) : null}
             <form className="checkout-form" onSubmit={(event) => void onConfirmTotp(event)}>
               <div className="field">
                 <label htmlFor="setup-auth-code">Authenticator code</label>
