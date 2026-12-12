@@ -34,7 +34,7 @@ Restart `npm run dev` after you create `.env.local`. Do not commit `.env.local`.
 
 `public.profiles` already exists. A trigger creates a row on signup. Pass raw user metadata `role` as `model`, `agent`, or `admin`, and `display_name` as the account name. The first signup that requests role `admin` becomes admin. Later admin requests become model. Agent requests become agent. Everyone else is model. Profiles are readable only by that user.
 
-Model create-profile, agent register, and admin login call `supabase.auth.signUp` and `supabase.auth.signInWithPassword`. After sign-in, the Supabase session is who is logged in. If the admin authenticator is already set up, the current 6-digit code is a second step after the Supabase password succeeds. Do not store passwords in localStorage, source, or a commit.
+Model create-profile, agent register, and admin login call `supabase.auth.signUp` and `supabase.auth.signInWithPassword`. After sign-in, the Supabase session is who is logged in. Do not store passwords in localStorage, source, or a commit.
 
 Email confirmation is still on. If Supabase returns a user and no session, say plainly that the person must confirm their email, and do not treat the account as signed in.
 

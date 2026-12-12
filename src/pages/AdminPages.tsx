@@ -1,8 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
-import QRCode from "qrcode";
 import { Navigate } from "react-router-dom";
 import { courses, type LessonBlock } from "../content/courses";
-import { readFileAsDataUrl, readAgencies, readMasterCode, readModelDirectory, removeModelProfile, replaceMasterCode, setAgencyStatus, subscribeAgency } from "../lib/agencyPortal";
+import { readFileAsDataUrl, readAgencies, readModelDirectory, removeModelProfile, setAgencyStatus, subscribeAgency } from "../lib/agencyPortal";
 import { EMAIL_CONFIRMATION, pauseAuthAdoption, signInOrRegister, signOutAccount } from "../lib/accountAuth";
 import {
   addAdmin,
@@ -18,7 +17,6 @@ import { clearFreeProfile, readFreeProfile, subscribeFeed } from "../lib/feed";
 import { LessonBody } from "../components/LessonBody";
 import { PuzzleCaptcha } from "../components/PuzzleCaptcha";
 import { addCourse, applyLessonEdit, lessonsForCourse, orderedCourses, restoreLessonEdit, saveCourseOrder, saveCourseTitle, saveLessonEdit, subscribeLessonEdits, type LessonEdit } from "../lib/lessonEdits";
-import { authenticatorMatches, confirmTotp, ensureTotp, formatSecret, otpauthUri, readTotp, type StoredTotp } from "../lib/totp";
 import { usePageTitle } from "../lib/usePageTitle";
 
 const FILE_LIMIT = 1_200_000;
@@ -56,34 +54,6 @@ function draftFor(courseSlug: string, lessonSlug: string): LessonEdit | null {
     blocks: current.blocks,
     media: current.media ?? [],
   };
-}
-
-function AuthenticatorQr({ value }: { value: string }) {
-  const [src, setSrc] = useState("");
-  useEffect(() => {
-    let alive = true;
-    void QRCode.toDataURL(value, {
-      margin: 1,
-      width: 168,
-      errorCorrectionLevel: "M",
-      color: { dark: "#140e22", light: "#ffffff" },
-    })
-      .then((url) => {
-        if (alive) setSrc(url);
-      })
-      .catch(() => {
-        if (alive) setSrc("");
-      });
-    return () => {
-      alive = false;
-    };
-  }, [value]);
-  if (!src) return null;
-  return (
-    <div className="totp-qr">
-      <img src={src} alt="Authenticator setup code" />
-    </div>
-  );
 }
 
 function ModelPreview({
@@ -133,12 +103,10 @@ export function AdminLoginPage() {
   const session = useAdminSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [authCode, setAuthCode] = useState("");
   const [solved, setSolved] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const needsCode = readTotp()?.confirmed === true;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -154,10 +122,6 @@ export function AdminLoginPage() {
     }
     if (password.length < 8) {
       setError("Use a password of at least 8 characters.");
-      return;
-    }
-    if (needsCode && !/^\d{6}$/.test(authCode.trim())) {
-      setError("Enter the 6-digit authenticator code.");
       return;
     }
     const release = pauseAuthAdoption();
@@ -184,11 +148,6 @@ export function AdminLoginPage() {
         setError("That account is not an admin.");
         return;
       }
-      if (needsCode && !(await authenticatorMatches(authCode))) {
-        await signOutAccount();
-        setError("That authenticator code does not match.");
-        return;
-      }
       setError("");
       signInFounder();
     } finally {
@@ -203,8 +162,7 @@ export function AdminLoginPage() {
     !busy &&
     solved &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim().toLowerCase()) &&
-    password.length >= 8 &&
-    (!needsCode || /^\d{6}$/.test(authCode.trim()));
+    password.length >= 8;
 
   return (
     <div className="wrap page-pad">
@@ -212,11 +170,7 @@ export function AdminLoginPage() {
         <p className="eyebrow">Admin</p>
         <h1>Admin sign in</h1>
         <p className="lede">This is not a model account and not an agent account.</p>
-        <p>
-          {needsCode
-            ? "Enter the email, password, and the current authenticator code."
-            : "Enter the email and password. The first admin account is created here."}
-        </p>
+        <p>Enter the email and password. The first admin account is created here.</p>
       </header>
       <form className="checkout-form" onSubmit={(event) => void onSubmit(event)}>
         <div className="field">
@@ -239,19 +193,6 @@ export function AdminLoginPage() {
             onChange={(event) => setPassword(event.target.value)}
           />
         </div>
-        {needsCode ? (
-          <div className="field">
-            <label htmlFor="admin-auth-code">Authenticator code</label>
-            <input
-              id="admin-auth-code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              spellCheck={false}
-              value={authCode}
-              onChange={(event) => setAuthCode(event.target.value)}
-            />
-          </div>
-        ) : null}
         <PuzzleCaptcha solved={solved} onSolved={setSolved} />
         {notice ? <p role="status">{notice}</p> : null}
         {error ? (
@@ -276,10 +217,6 @@ export function AdminHomePage() {
   const [error, setError] = useState("");
   const [adminName, setAdminName] = useState("");
   const [adminCode, setAdminCode] = useState("");
-  const [nextMaster, setNextMaster] = useState("");
-  const [authCode, setAuthCode] = useState("");
-  const [totp, setTotp] = useState<StoredTotp>(() => ensureTotp());
-  const [showSetupSecret, setShowSetupSecret] = useState(false);
   const [preview, setPreview] = useState<{ courseSlug: string; lessonSlug: string } | null>(null);
   const [courseTitle, setCourseTitle] = useState<{ slug: string; title: string } | null>(null);
   const [planSlug, setPlanSlug] = useState(() => orderedCourses(courses)[0]?.slug ?? "");
@@ -374,61 +311,6 @@ export function AdminHomePage() {
     setNote("Lesson restored.");
   }
 
-  async function onConfirmTotp(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!/^\d{6}$/.test(authCode.trim())) {
-      setError("Enter the 6-digit authenticator code.");
-      return;
-    }
-    const matches = await authenticatorMatches(authCode);
-    if (!matches) {
-      setError("That authenticator code does not match.");
-      return;
-    }
-    const saved = confirmTotp();
-    if (!saved) {
-      setError("The authenticator is not set up on this browser.");
-      return;
-    }
-    setTotp(saved);
-    setShowSetupSecret(false);
-    setAuthCode("");
-    setError("");
-    setNote("Authenticator is ready. The master code is unchanged.");
-  }
-
-  async function onChangeMaster(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const trimmed = nextMaster.trim();
-    if (!trimmed) {
-      setError("Enter the new code.");
-      return;
-    }
-    if (!/^\d{6}$/.test(authCode.trim())) {
-      setError("Enter the 6-digit authenticator code.");
-      return;
-    }
-    const current = readMasterCode();
-    if (current && trimmed === current) {
-      setError("That is already the master code.");
-      return;
-    }
-    if (readAddedAdmins().some((admin) => admin.code === trimmed)) {
-      setError("That code is already an admin.");
-      return;
-    }
-    const matches = await authenticatorMatches(authCode);
-    if (!matches) {
-      setError("That authenticator code does not match.");
-      return;
-    }
-    replaceMasterCode(trimmed);
-    setNextMaster("");
-    setAuthCode("");
-    setError("");
-    setNote("Master code saved. The previous code no longer signs in.");
-  }
-
   function onAddAdmin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const result = addAdmin(adminName, adminCode);
@@ -469,76 +351,6 @@ export function AdminHomePage() {
       <button type="button" className="btn btn-line" onClick={signOutAdmin}>
         Sign out
       </button>
-      <section className="section" aria-label="Master code">
-        <h2>Master code</h2>
-        {totp.confirmed ? (
-          <>
-            <p>Enter a new code and the current authenticator code. The current master code keeps working until this is saved.</p>
-            <form className="checkout-form" onSubmit={(event) => void onChangeMaster(event)}>
-              <div className="field">
-                <label htmlFor="next-master-code">New code</label>
-                <input
-                  id="next-master-code"
-                  value={nextMaster}
-                  autoComplete="off"
-                  onChange={(event) => setNextMaster(event.target.value)}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="master-auth-code">Authenticator code</label>
-                <input
-                  id="master-auth-code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  spellCheck={false}
-                  value={authCode}
-                  onChange={(event) => setAuthCode(event.target.value)}
-                />
-              </div>
-              <button className="btn btn-solid" type="submit" disabled={!nextMaster.trim() || !/^\d{6}$/.test(authCode.trim())}>
-                Save master code
-              </button>
-            </form>
-          </>
-        ) : (
-          <>
-            <p>Add Model Me Pro in an authenticator app. Scan this code to pair it. It stays on this page until the first code matches.</p>
-            <AuthenticatorQr value={otpauthUri(totp.secret)} />
-            <p>
-              <button
-                type="button"
-                className="btn btn-line"
-                aria-expanded={showSetupSecret}
-                onClick={() => setShowSetupSecret((current) => !current)}
-              >
-                {showSetupSecret ? "Hide setup secret" : "Show setup secret"}
-              </button>
-            </p>
-            {showSetupSecret ? (
-              <p>
-                Setup secret
-                <code className="totp-secret">{formatSecret(totp.secret)}</code>
-              </p>
-            ) : null}
-            <form className="checkout-form" onSubmit={(event) => void onConfirmTotp(event)}>
-              <div className="field">
-                <label htmlFor="setup-auth-code">Authenticator code</label>
-                <input
-                  id="setup-auth-code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  spellCheck={false}
-                  value={authCode}
-                  onChange={(event) => setAuthCode(event.target.value)}
-                />
-              </div>
-              <button className="btn btn-solid" type="submit" disabled={!/^\d{6}$/.test(authCode.trim())}>
-                Confirm authenticator
-              </button>
-            </form>
-          </>
-        )}
-      </section>
       {note ? <p>{note}</p> : null}
       {error ? (
         <p className="field-error" role="alert">

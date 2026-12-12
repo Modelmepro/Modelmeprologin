@@ -1,8 +1,7 @@
 import type { Session } from "@supabase/supabase-js";
-import { readAdminSession, signInFounder } from "./admin";
+import { signInFounder } from "./admin";
 import { readFreeProfile, saveFreeProfile } from "./feed";
 import { supabase } from "./supabaseClient";
-import { readTotp } from "./totp";
 
 export type AccountRole = "model" | "agent" | "admin";
 
@@ -138,7 +137,6 @@ async function applySignedInProfile(userId: string) {
   const result = await readOwnProfile(userId);
   if (!result.ok) return;
   if (result.profile.role === "admin") {
-    if (readTotp()?.confirmed && !readAdminSession()) return;
     signInFounder();
     return;
   }
