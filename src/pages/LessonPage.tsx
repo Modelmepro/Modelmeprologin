@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { CopyForm, PageEditBar } from "../components/PageEditBar";
 import { Crumbs } from "../components/Crumbs";
@@ -5,12 +6,15 @@ import { LessonBody } from "../components/LessonBody";
 import { LessonLock } from "../components/LessonLock";
 import { getCourse, getLesson, nextCourse } from "../content/courses";
 import { usePurchase } from "../context/PurchaseContext";
+import { subscribeLessonEdits } from "../lib/lessonEdits";
 import { usePageCopy } from "../lib/usePageCopy";
 import { usePageTitle } from "../lib/usePageTitle";
 import { NotFoundPage } from "./NotFoundPage";
 
 export function LessonPage() {
   const { courseSlug, lessonSlug } = useParams();
+  const [, setRevision] = useState(0);
+  useEffect(() => subscribeLessonEdits(() => setRevision((v) => v + 1)), []);
   const course = getCourse(courseSlug);
   const lesson = course ? getLesson(course, lessonSlug) : undefined;
   const { isOpen } = usePurchase();

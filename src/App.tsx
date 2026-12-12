@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { adoptAuthSession } from "./lib/accountAuth";
+import { syncLessonsFromSupabase } from "./lib/lessonEdits";
+import { supabase } from "./lib/supabaseClient";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { SiteLayout } from "./components/SiteLayout";
 import { PurchaseProvider } from "./context/PurchaseContext";
@@ -23,7 +25,19 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProgramPage } from "./pages/ProgramPage";
 
 function AuthBridge() {
-  useEffect(() => adoptAuthSession(), []);
+  useEffect(() => {
+    const stopAuth = adoptAuthSession();
+    void syncLessonsFromSupabase();
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") {
+        void syncLessonsFromSupabase();
+      }
+    });
+    return () => {
+      stopAuth();
+      data.subscription.unsubscribe();
+    };
+  }, []);
   return null;
 }
 

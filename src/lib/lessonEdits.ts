@@ -1,4 +1,5 @@
 import type { Course, Lesson, LessonBlock } from "../content/courses";
+import { supabase } from "./supabaseClient";
 
 export type LessonMedia = {
   id: string;
@@ -16,9 +17,27 @@ export type LessonEdit = {
   media: LessonMedia[];
 };
 
-const LESSON_EDITS_KEY = "mmp.lessonEdits.v1";
+type RemoteLessonRow = {
+  course_slug: string;
+  lesson_slug: string;
+  title: string;
+  dek: string;
+  blocks: unknown;
+  media: unknown;
+  deleted: boolean;
+  position: number;
+  updated_at: string;
+};
+
+type CachedLesson = LessonEdit & {
+  deleted: boolean;
+  position: number;
+};
+
 const LESSON_PLAN_KEY = "mmp.lessonPlan.v1";
 const CHANGE_EVENT = "mmp-lessons";
+
+const remoteLessons = new Map<string, CachedLesson>();
 
 type StoredCourse = {
   slug: string;
@@ -32,20 +51,7 @@ type LessonPlan = {
   courseOrder: string[];
   addedCourses: StoredCourse[];
   titles: Record<string, string>;
-  deletedLessons: string[];
 };
-
-function readEdits(): LessonEdit[] {
-  try {
-    const raw = localStorage.getItem(LESSON_EDITS_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(isLessonEdit);
-  } catch {
-    return [];
-  }
-}
 
 function isMedia(value: unknown): value is LessonMedia {
   if (!value || typeof value !== "object") return false;
@@ -70,27 +76,39 @@ function isBlock(value: unknown): value is LessonBlock {
   );
 }
 
-function isLessonEdit(value: unknown): value is LessonEdit {
-  if (!value || typeof value !== "object") return false;
-  const edit = value as Partial<LessonEdit>;
-  return (
-    typeof edit.courseSlug === "string" &&
-    typeof edit.lessonSlug === "string" &&
-    typeof edit.title === "string" &&
-    typeof edit.dek === "string" &&
-    Array.isArray(edit.blocks) &&
-    edit.blocks.every(isBlock) &&
-    Array.isArray(edit.media) &&
-    edit.media.every(isMedia)
-  );
-}
-
 function notify() {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-function writeEdits(edits: LessonEdit[]) {
-  localStorage.setItem(LESSON_EDITS_KEY, JSON.stringify(edits));
+function lessonKey(courseSlug: string, lessonSlug: string): string {
+  return `${courseSlug}/${lessonSlug}`;
+}
+
+function parseRemoteRow(row: RemoteLessonRow): CachedLesson {
+  const blocks = Array.isArray(row.blocks) ? row.blocks.filter(isBlock) : [];
+  const media = Array.isArray(row.media) ? row.media.filter(isMedia) : [];
+  return {
+    courseSlug: row.course_slug,
+    lessonSlug: row.lesson_slug,
+    title: row.title,
+    dek: row.dek ?? "",
+    blocks,
+    media,
+    deleted: Boolean(row.deleted),
+    position: typeof row.position === "number" ? row.position : 0,
+  };
+}
+
+export async function syncLessonsFromSupabase(): Promise<void> {
+  const { data, error } = await supabase
+    .from("lessons")
+    .select("course_slug, lesson_slug, title, dek, blocks, media, deleted, position, updated_at");
+  if (error || !data) return;
+  remoteLessons.clear();
+  for (const row of data as RemoteLessonRow[]) {
+    const parsed = parseRemoteRow(row);
+    remoteLessons.set(lessonKey(parsed.courseSlug, parsed.lessonSlug), parsed);
+  }
   notify();
 }
 
@@ -109,9 +127,9 @@ function isStoredCourse(value: unknown): value is StoredCourse {
 function readPlan(): LessonPlan {
   try {
     const raw = localStorage.getItem(LESSON_PLAN_KEY);
-    if (!raw) return { courseOrder: [], addedCourses: [], titles: {}, deletedLessons: [] };
+    if (!raw) return { courseOrder: [], addedCourses: [], titles: {} };
     const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return { courseOrder: [], addedCourses: [], titles: {}, deletedLessons: [] };
+    if (!parsed || typeof parsed !== "object") return { courseOrder: [], addedCourses: [], titles: {} };
     const plan = parsed as Partial<LessonPlan>;
     const titles: Record<string, string> = {};
     if (plan.titles && typeof plan.titles === "object") {
@@ -123,13 +141,9 @@ function readPlan(): LessonPlan {
       courseOrder: Array.isArray(plan.courseOrder) && plan.courseOrder.every((slug) => typeof slug === "string") ? plan.courseOrder : [],
       addedCourses: Array.isArray(plan.addedCourses) ? plan.addedCourses.filter(isStoredCourse) : [],
       titles,
-      deletedLessons:
-        Array.isArray(plan.deletedLessons) && plan.deletedLessons.every((key) => typeof key === "string")
-          ? plan.deletedLessons
-          : [],
     };
   } catch {
-    return { courseOrder: [], addedCourses: [], titles: {}, deletedLessons: [] };
+    return { courseOrder: [], addedCourses: [], titles: {} };
   }
 }
 
@@ -143,24 +157,39 @@ function withTitle(course: Course, titles: Record<string, string>): Course {
   return title ? { ...course, title } : course;
 }
 
-function lessonKey(courseSlug: string, lessonSlug: string): string {
-  return `${courseSlug}/${lessonSlug}`;
-}
-
 export function lessonsForCourse(course: Course): Lesson[] {
-  const deleted = new Set(readPlan().deletedLessons);
   return course.lessons
-    .filter((lesson) => !deleted.has(lessonKey(course.slug, lesson.slug)))
+    .filter((lesson) => !remoteLessons.get(lessonKey(course.slug, lesson.slug))?.deleted)
     .map((lesson) => applyLessonEdit(course.slug, lesson));
 }
 
-export function deleteLesson(courseSlug: string, lessonSlug: string) {
-  const key = lessonKey(courseSlug, lessonSlug);
-  const plan = readPlan();
-  if (!plan.deletedLessons.includes(key)) {
-    writePlan({ ...plan, deletedLessons: [...plan.deletedLessons, key] });
-  }
-  restoreLessonEdit(courseSlug, lessonSlug);
+export async function deleteLesson(courseSlug: string, lessonSlug: string, title = ""): Promise<{ ok: true } | { ok: false; message: string }> {
+  const { error } = await supabase.from("lessons").upsert(
+    {
+      course_slug: courseSlug,
+      lesson_slug: lessonSlug,
+      title,
+      dek: "",
+      blocks: [],
+      media: [],
+      deleted: true,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "course_slug,lesson_slug" },
+  );
+  if (error) return { ok: false, message: error.message };
+  remoteLessons.set(lessonKey(courseSlug, lessonSlug), {
+    courseSlug,
+    lessonSlug,
+    title,
+    dek: "",
+    blocks: [],
+    media: [],
+    deleted: true,
+    position: 0,
+  });
+  notify();
+  return { ok: true };
 }
 
 export function orderedCourses(builtIn: Course[]): Course[] {
@@ -228,21 +257,45 @@ export function subscribeLessonEdits(onChange: () => void): () => void {
 }
 
 export function readLessonEdit(courseSlug: string, lessonSlug: string): LessonEdit | undefined {
-  return readEdits().find((edit) => edit.courseSlug === courseSlug && edit.lessonSlug === lessonSlug);
+  const cached = remoteLessons.get(lessonKey(courseSlug, lessonSlug));
+  if (!cached || cached.deleted) return undefined;
+  return cached;
 }
 
-export function saveLessonEdit(edit: LessonEdit) {
-  const rest = readEdits().filter((item) => item.courseSlug !== edit.courseSlug || item.lessonSlug !== edit.lessonSlug);
-  writeEdits([...rest, edit]);
-  localStorage.setItem(
-    `mmp.page.lesson.${edit.courseSlug}.${edit.lessonSlug}.v1`,
-    JSON.stringify({ title: edit.title, dek: edit.dek }),
+export async function saveLessonEdit(edit: LessonEdit): Promise<{ ok: true } | { ok: false; message: string }> {
+  const { error } = await supabase.from("lessons").upsert(
+    {
+      course_slug: edit.courseSlug,
+      lesson_slug: edit.lessonSlug,
+      title: edit.title,
+      dek: edit.dek,
+      blocks: edit.blocks,
+      media: edit.media,
+      deleted: false,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "course_slug,lesson_slug" },
   );
+  if (error) return { ok: false, message: error.message };
+  remoteLessons.set(lessonKey(edit.courseSlug, edit.lessonSlug), {
+    ...edit,
+    deleted: false,
+    position: 0,
+  });
+  notify();
+  return { ok: true };
 }
 
-export function restoreLessonEdit(courseSlug: string, lessonSlug: string) {
-  writeEdits(readEdits().filter((item) => item.courseSlug !== courseSlug || item.lessonSlug !== lessonSlug));
-  localStorage.removeItem(`mmp.page.lesson.${courseSlug}.${lessonSlug}.v1`);
+export async function restoreLessonEdit(courseSlug: string, lessonSlug: string): Promise<{ ok: true } | { ok: false; message: string }> {
+  const { error } = await supabase
+    .from("lessons")
+    .delete()
+    .eq("course_slug", courseSlug)
+    .eq("lesson_slug", lessonSlug);
+  if (error) return { ok: false, message: error.message };
+  remoteLessons.delete(lessonKey(courseSlug, lessonSlug));
+  notify();
+  return { ok: true };
 }
 
 export function applyLessonEdit(courseSlug: string, lesson: Lesson): Lesson {

@@ -16,7 +16,7 @@ import { removeBuyerProfile, readProfiles, subscribeDirectory } from "../lib/dem
 import { clearFreeProfile, readFreeProfile, subscribeFeed } from "../lib/feed";
 import { LessonBody } from "../components/LessonBody";
 import { PuzzleCaptcha } from "../components/PuzzleCaptcha";
-import { addCourse, applyLessonEdit, deleteLesson, lessonsForCourse, orderedCourses, restoreLessonEdit, saveCourseOrder, saveCourseTitle, saveLessonEdit, subscribeLessonEdits, type LessonEdit } from "../lib/lessonEdits";
+import { addCourse, applyLessonEdit, deleteLesson, lessonsForCourse, orderedCourses, restoreLessonEdit, saveCourseOrder, saveCourseTitle, saveLessonEdit, subscribeLessonEdits, syncLessonsFromSupabase, type LessonEdit } from "../lib/lessonEdits";
 import { usePageTitle } from "../lib/usePageTitle";
 
 const FILE_LIMIT = 1_200_000;
@@ -224,6 +224,10 @@ export function AdminHomePage() {
   const [lessonActions, setLessonActions] = useState<Record<string, "view" | "edit" | "delete">>({});
   void revision;
 
+  useEffect(() => {
+    void syncLessonsFromSupabase();
+  }, []);
+
   if (!session) return <Navigate to="/admin/login" replace />;
 
   const free = readFreeProfile();
@@ -276,7 +280,7 @@ export function AdminHomePage() {
     setPreview({ courseSlug: nextCourse, lessonSlug: nextLesson });
   }
 
-  function runLessonAction(courseSlug: string, lessonSlug: string, title: string) {
+  async function runLessonAction(courseSlug: string, lessonSlug: string, title: string) {
     const key = `${courseSlug}/${lessonSlug}`;
     const action = lessonActions[key] ?? "view";
     if (action === "view") {
@@ -293,7 +297,11 @@ export function AdminHomePage() {
     if (!window.confirm(`Delete "${title}"? This removes the lesson from the course.`)) {
       return;
     }
-    deleteLesson(courseSlug, lessonSlug);
+    const result = await deleteLesson(courseSlug, lessonSlug, title);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
     setDraft((current) =>
       current && current.courseSlug === courseSlug && current.lessonSlug === lessonSlug ? null : current,
     );
@@ -304,22 +312,26 @@ export function AdminHomePage() {
     setNote("Lesson deleted.");
   }
 
-  function saveLesson() {
+  async function saveLesson() {
     if (!draft) return;
-    try {
-      saveLessonEdit(draft);
-    } catch {
-      setError("The lesson could not be saved.");
+    const result = await saveLessonEdit(draft);
+    if (!result.ok) {
+      setError(result.message);
       return;
     }
     setError("");
     setNote("Lesson saved.");
   }
 
-  function restoreLesson() {
+  async function restoreLesson() {
     if (!draft) return;
-    restoreLessonEdit(draft.courseSlug, draft.lessonSlug);
+    const result = await restoreLessonEdit(draft.courseSlug, draft.lessonSlug);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
     setDraft(draftFor(draft.courseSlug, draft.lessonSlug));
+    setError("");
     setNote("Lesson restored.");
   }
 
@@ -478,7 +490,7 @@ export function AdminHomePage() {
                       <button
                         type="button"
                         className="btn btn-solid"
-                        onClick={() => runLessonAction(plan.slug, lesson.slug, shown.title)}
+                        onClick={() => void runLessonAction(plan.slug, lesson.slug, shown.title)}
                       >
                         Submit
                       </button>
@@ -592,10 +604,10 @@ export function AdminHomePage() {
               </ul>
             ) : null}
             <div className="buyer-picks">
-              <button type="button" className="btn btn-solid" onClick={saveLesson}>
+              <button type="button" className="btn btn-solid" onClick={() => void saveLesson()}>
                 Save lesson
               </button>
-              <button type="button" className="btn btn-line" onClick={restoreLesson}>
+              <button type="button" className="btn btn-line" onClick={() => void restoreLesson()}>
                 Restore this lesson
               </button>
             </div>

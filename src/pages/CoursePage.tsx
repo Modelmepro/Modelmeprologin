@@ -1,14 +1,18 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { CopyForm, PageEditBar } from "../components/PageEditBar";
 import { LessonLock } from "../components/LessonLock";
 import { Crumbs } from "../components/Crumbs";
 import { getCourse } from "../content/courses";
+import { subscribeLessonEdits } from "../lib/lessonEdits";
 import { usePageCopy } from "../lib/usePageCopy";
 import { usePageTitle } from "../lib/usePageTitle";
 import { NotFoundPage } from "./NotFoundPage";
 
 export function CoursePage() {
   const { courseSlug } = useParams();
+  const [, setRevision] = useState(0);
+  useEffect(() => subscribeLessonEdits(() => setRevision((v) => v + 1)), []);
   const course = getCourse(courseSlug);
   const original = {
     eyebrow: course ? `Lesson ${course.number} · ${course.kicker}` : "",
