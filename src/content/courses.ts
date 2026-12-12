@@ -28,8 +28,385 @@ export type Course = {
 
 export const courses: Course[] = [
   {
-    slug: "posing",
+    slug: "goals",
     number: "01",
+    title: "Goals",
+    kicker: "What you want",
+    summary:
+      "Make a clear list of goals so you walk in knowing what you want.",
+    lessons: [
+      {
+        slug: "write-the-list",
+        title: "Write the list",
+        minutes: 8,
+        dek: "A goal you have not written down is still a wish. The list is how you find out what you actually want.",
+        blocks: [
+          {
+            type: "p",
+            text: "Before you can be confident in a room, you need a page that says what you are there for. Most people carry a fog of wants: a better book, a trip, a feeling of being taken seriously, a picture they saw and hoped was their future. Fog does not tell you what to practice on Tuesday. A list does. This lesson is only the writing. You are not choosing yet, and you are not performing a five-year plan.",
+          },
+          {
+            type: "h",
+            text: "Three kinds of goals, kept apart",
+          },
+          {
+            type: "p",
+            text: "Write in three short columns. Work: the photographs, events, and rooms you want to be in. Craft: the skills you want in your body, such as a walk you can repeat, a pose you can find, a sentence you can say. Self: how you want to operate while you do those things, including the way you want to feel when someone asks what you are pursuing. If a line could sit in two columns, put it where you would notice if it were missing. Do not write \"be successful.\" Write the thing you would recognize if it happened.",
+          },
+          {
+            type: "h",
+            text: "Make each line specific enough to test",
+          },
+          {
+            type: "p",
+            text: "\"Get seen\" cannot be checked. \"Have a current book I can hand someone without explaining it\" can. \"Be confident\" cannot. \"Walk into one event able to say what I want in a single sentence\" can. Give each goal a season if you know one, and leave the date off if you do not. A false date is a way of pretending the goal is more finished than it is. Truth is more useful than a tidy calendar.",
+          },
+          {
+            type: "quote",
+            text: "If you cannot tell whether it happened, it is not on the list yet.",
+          },
+          {
+            type: "p",
+            text: "Set a timer for twenty minutes and write without editing. Then read the page once and cross out anything you wrote because it sounded like a person you follow, not like you. What remains is the raw list. Keep it where you will see it: one note on your phone, or one page in a notebook. Do not spread it across five apps. You will choose a focus in the next lesson. Today the work is to have the whole want, in your own words, in one place.",
+          },
+          {
+            type: "list",
+            title: "A list you can use",
+            items: [
+              "Three columns: work, craft, and self.",
+              "Each line names something you could recognize.",
+              "Nothing is there only because it sounds impressive.",
+              "The page lives in one place.",
+              "You have not ranked it yet.",
+            ],
+          },
+        ],
+      },
+      {
+        slug: "goals-lesson-2",
+        title: "Lesson 2 coming soon",
+        minutes: 5,
+        dek: "Lesson 2 is coming soon.",
+        blocks: [
+          {
+            type: "p",
+            text: "This lesson is coming soon.",
+          },
+        ],
+      },
+      {
+        slug: "goals-lesson-3",
+        title: "Lesson 3 coming soon",
+        minutes: 5,
+        dek: "Lesson 3 is coming soon.",
+        blocks: [
+          {
+            type: "p",
+            text: "This lesson is coming soon.",
+          },
+        ],
+      },
+      {
+        slug: "goals-lesson-4",
+        title: "Lesson 4 coming soon",
+        minutes: 5,
+        dek: "Lesson 4 is coming soon.",
+        blocks: [
+          {
+            type: "p",
+            text: "This lesson is coming soon.",
+          },
+        ],
+      },
+      {
+        slug: "goals-lesson-5",
+        title: "Lesson 5 coming soon",
+        minutes: 5,
+        dek: "Lesson 5 is coming soon.",
+        blocks: [
+          {
+            type: "p",
+            text: "This lesson is coming soon.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "focus",
+    number: "02",
+    title: "Focus",
+    kicker: "What comes first",
+    summary:
+      "Choose a focus for this season and turn it into work you can finish.",
+    lessons: [
+      {
+        slug: "choose-a-focus",
+        title: "Choose a focus",
+        minutes: 7,
+        dek: "The list can be long. The focus is the small part you are actually working this season.",
+        blocks: [
+          {
+            type: "p",
+            text: "A full list is honest. It is also too wide to practice. Goal focus is the decision to work one or two lines until they change how you show up, and to let the rest of the list wait without deleting it. People lose confidence when every day starts with twelve priorities. They feel authentic when the thing they are doing matches the thing they said mattered.",
+          },
+          {
+            type: "h",
+            text: "Pick what this season can hold",
+          },
+          {
+            type: "p",
+            text: "Read the list and mark the lines that would still matter if the next three months were ordinary: no surprise trip, no sudden feature, just the practice you can actually do. Choose one work goal and one craft or self goal. If you cannot choose, ask which line would make the others easier. A clear book makes the introduction easier. A sentence you trust makes the room easier. A walk you can repeat makes the photograph easier. Prefer the goal that opens the next honest action, not the one that flatters you most.",
+          },
+          {
+            type: "h",
+            text: "Write the focus as a job",
+          },
+          {
+            type: "p",
+            text: "Under the two lines, write what you will do in the next two weeks. Not the outcome. The work. \"Edit the book to eight frames and say why each one is there.\" \"Rehearse the introduction until it fits in one breath.\" \"Take the three poses again and keep only the ones I can repeat.\" A focus without a job is a wish you circled. The job is small enough to finish and close enough to the goal that finishing it teaches you whether the goal is real.",
+          },
+          {
+            type: "p",
+            text: "Look at the focus again in a month, not every morning. If a line has stopped being true, replace it and write down why. If it is still true and you have been avoiding the job, the focus is not the problem. Return to the job. The rest of the list stays written so you are not pretending those wants do not exist. They are simply not today's work.",
+          },
+          {
+            type: "list",
+            title: "A focus that can survive a month",
+            items: [
+              "One work goal and one craft or self goal.",
+              "Each one has a job for the next two weeks.",
+              "You can say the focus out loud in one sentence.",
+              "The rest of the list is saved, not shredded.",
+              "You will reread it in a month, not every hour.",
+            ],
+          },
+        ],
+      },
+      {
+        slug: "focus-lesson-2",
+        title: "Lesson 2 coming soon",
+        minutes: 5,
+        dek: "Lesson 2 is coming soon.",
+        blocks: [
+          {
+            type: "p",
+            text: "This lesson is coming soon.",
+          },
+        ],
+      },
+      {
+        slug: "focus-lesson-3",
+        title: "Lesson 3 coming soon",
+        minutes: 5,
+        dek: "Lesson 3 is coming soon.",
+        blocks: [
+          {
+            type: "p",
+            text: "This lesson is coming soon.",
+          },
+        ],
+      },
+      {
+        slug: "focus-lesson-4",
+        title: "Lesson 4 coming soon",
+        minutes: 5,
+        dek: "Lesson 4 is coming soon.",
+        blocks: [
+          {
+            type: "p",
+            text: "This lesson is coming soon.",
+          },
+        ],
+      },
+      {
+        slug: "focus-lesson-5",
+        title: "Lesson 5 coming soon",
+        minutes: 5,
+        dek: "Lesson 5 is coming soon.",
+        blocks: [
+          {
+            type: "p",
+            text: "This lesson is coming soon.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "self-work",
+    number: "03",
+    title: "Self Work",
+    kicker: "Private practice",
+    summary:
+      "Do the private self work that builds usable confidence and repeatable authenticity.",
+    lessons: [
+      {
+        slug: "do-the-self-work",
+        title: "Do the self work",
+        minutes: 8,
+        dek: "Self work is the private practice that makes the public goal believable, including to you.",
+        blocks: [
+          {
+            type: "p",
+            text: "The list says what you want. Self work is how you become a person who can carry it without borrowing a personality. It is not a speech about your dream. It is the unglamorous hour: the practice you do when nobody is booking you, the edit you make when nobody is asking for the book, and the honest note you write about what you avoided. Confidence that skips this part is a costume. It comes off the first time someone asks a plain question.",
+          },
+          {
+            type: "h",
+            text: "What the hour is for",
+          },
+          {
+            type: "p",
+            text: "Give the self work a repeating hour you can keep. In that hour, do one piece of the focus and one piece of honesty. The piece of the focus might be the walk, the three poses, the digitals, the caption, or the follow-up you owe. The piece of honesty is a few lines: what you did, what you skipped, and whether the goal still sounds like you when you say it alone. If it only sounds like you when you are explaining it to someone else, it is not yours yet. Stay with that. Do not replace the goal in the same hour. Notice it, and come back on the monthly read.",
+          },
+          {
+            type: "h",
+            text: "Keep it physical and specific",
+          },
+          {
+            type: "p",
+            text: "Self work fails when it turns into a mood. \"Work on my confidence\" is a mood. \"Say my focus sentence into the phone, watch it once, and note the moment I look away\" is work. \"Be more authentic\" is a mood. \"Compare my introduction, my book, and my last post, and write the one place they disagree\" is work. The disagreement is useful. It shows you which version you are actually living. Choose that one, or change the practice until the versions match. Do not collect a fourth version for the occasion.",
+          },
+          {
+            type: "quote",
+            text: "The private hour is where the public sentence gets its spine.",
+          },
+          {
+            type: "p",
+            text: "Protect the hour the way you would protect a call time. Put the phone in another room unless it is the tool for the exercise. When you finish, stop. More self work than you planned becomes rumination, and rumination is not the same as knowing what you want. You are building a person who can walk into a room and operate, not a person who has thought about the room forever.",
+          },
+          {
+            type: "list",
+            title: "One hour, kept",
+            items: [
+              "A time you can repeat.",
+              "One piece of the focus, done.",
+              "A few lines on what you skipped.",
+              "One check: does the goal still sound like you alone?",
+              "A stop, so the hour does not become the whole day.",
+            ],
+          },
+        ],
+      },
+      {
+        slug: "confidence-you-can-use",
+        title: "Confidence you can use",
+        minutes: 7,
+        dek: "Usable confidence is knowing the next action because you know what you want. It is not a performance of certainty.",
+        blocks: [
+          {
+            type: "p",
+            text: "People try to feel confident before they have decided anything. The feeling does not arrive on command. What you can build is a way of operating: you know the focus, you know the job in front of you, and you can say both without a speech. That is confidence another person can actually meet. A bright mood that collapses when the question is specific is not confidence. It is hope with good posture.",
+          },
+          {
+            type: "h",
+            text: "One sentence, then the next action",
+          },
+          {
+            type: "p",
+            text: "Before an event, a meeting, or a camera, write two lines. Line one is the focus, in the words from your list. Line two is the action you will take in that room: the introduction, the pose, the question, the follow-up you intend to send. Read them once. Then go do line two. If you feel unsteady, you do not need a new personality. You need to return to the two lines. Uncertainty is allowed. Forgetting what you came to do is what makes you look lost.",
+          },
+          {
+            type: "h",
+            text: "Do not borrow a louder version",
+          },
+          {
+            type: "p",
+            text: "Confidence gets cheap when you inflate the goal to match the room. If your focus is a clear book and a true introduction, do not announce a career you have not started. The quiet version, said cleanly, is stronger than a large version you have to defend. Practice the sentence at home until you can say it and stop. The stop is part of the confidence. People trust a person who knows when the answer is finished.",
+          },
+          {
+            type: "p",
+            text: "After the room, write what happened in three lines: what you did from the list, what you avoided, and whether you still want the same focus. Confidence grows when the record matches the intention often enough that you believe yourself. If the record is full of avoidance, the remedy is a smaller job, not a louder claim. You are training a person who can operate on an ordinary day, which is the only kind of confidence that lasts past the entrance.",
+          },
+          {
+            type: "list",
+            title: "Before you walk in",
+            items: [
+              "The focus fits in one sentence.",
+              "You know the one action this room is for.",
+              "You can say it and stop.",
+              "You are not announcing a result you do not have.",
+              "You know where you will write the three lines afterward.",
+            ],
+          },
+        ],
+      },
+      {
+        slug: "authenticity-you-can-repeat",
+        title: "Authenticity you can repeat",
+        minutes: 8,
+        dek: "Authenticity is the match between what you want, what you show, and how you act. It has to be repeatable, not a mood.",
+        blocks: [
+          {
+            type: "p",
+            text: "Authenticity is not a style you put on for a caption. It is the agreement between the list, the focus, the book, the way you introduce yourself, and the way you behave when the day is ordinary. If those pieces describe different people, you will feel like a fraud even when everyone is being kind, because you can hear the seam. The work is to close the seam until you can repeat the same person.",
+          },
+          {
+            type: "h",
+            text: "Find the disagreement on purpose",
+          },
+          {
+            type: "p",
+            text: "Lay four things next to each other: the focus sentence, the first image in the book, the line on your profile, and the introduction you actually use. Read them as if you were a stranger. Where do they argue? A book that is all experiment and a sentence that asks for commercial work is an argument. A profile that claims a life the list does not mention is an argument. Choose the version that matches what you wrote when you were alone. Change the other pieces to meet it. Do not keep both and hope the room picks the one you prefer today.",
+          },
+          {
+            type: "h",
+            text: "Operate as that person",
+          },
+          {
+            type: "p",
+            text: "In the room, authenticity looks plain. You answer the question you were asked. You show the work you actually have. You follow up on the conversation you actually had. You do not invent a warmer, harder, or more successful edition of yourself because the lighting is good. The posing, the walk, and the clothes still matter. They are how this person is seen. They are not a replacement for the person. If a choice would impress the room and betray the list, do not make it and call it growth. Growth is a change you make on the list first, in writing, where you can see it.",
+          },
+          {
+            type: "quote",
+            text: "Be the same person in the notebook, the book, and the room.",
+          },
+          {
+            type: "p",
+            text: "Repeat it until it is boring. Boring is the point. A person who knows what they want does not need a new identity for each event. They need the list, the focus, the hour of self work, and the nerve to act like those things are true. That is confidence. That is authenticity. They are not feelings you wait for. They are the result of having decided, and of letting the decision show.",
+          },
+          {
+            type: "list",
+            title: "A check you can do before you leave",
+            items: [
+              "The focus sentence, the book, and the introduction agree.",
+              "You can point to the goal without a new story.",
+              "The action you planned is still the action you will take.",
+              "Nothing you are about to say is a person you have not written down.",
+              "You could do this version again next time.",
+            ],
+          },
+        ],
+      },
+      {
+        slug: "self-work-lesson-4",
+        title: "Lesson 4 coming soon",
+        minutes: 5,
+        dek: "Lesson 4 is coming soon.",
+        blocks: [
+          {
+            type: "p",
+            text: "This lesson is coming soon.",
+          },
+        ],
+      },
+      {
+        slug: "self-work-lesson-5",
+        title: "Lesson 5 coming soon",
+        minutes: 5,
+        dek: "Lesson 5 is coming soon.",
+        blocks: [
+          {
+            type: "p",
+            text: "This lesson is coming soon.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "posing",
+    number: "04",
     title: "Posing",
     kicker: "The still frame",
     summary:
@@ -283,7 +660,7 @@ export const courses: Course[] = [
   },
   {
     slug: "runway",
-    number: "02",
+    number: "05",
     title: "Runway",
     kicker: "The line of the walk",
     summary:
@@ -523,7 +900,7 @@ export const courses: Course[] = [
   },
   {
     slug: "networking",
-    number: "03",
+    number: "06",
     title: "Networking",
     kicker: "On the platform and in public",
     summary:
@@ -738,7 +1115,7 @@ export const courses: Course[] = [
   },
   {
     slug: "on-camera",
-    number: "04",
+    number: "07",
     title: "On-camera presence",
     kicker: "Holding the lens",
     summary:
@@ -973,7 +1350,7 @@ export const courses: Course[] = [
   },
   {
     slug: "portfolio",
-    number: "05",
+    number: "08",
     title: "Portfolio prep",
     kicker: "The book you carry",
     summary:
@@ -1210,243 +1587,6 @@ export const courses: Course[] = [
               "The profile line matches what you would say out loud.",
               "You are not announcing a cover, a date, or a job you do not have.",
               "You could keep this pace next month.",
-            ],
-          },
-        ],
-      },
-    ],
-  },
-  {
-    slug: "goals",
-    number: "06",
-    title: "Goals, focus, and self work",
-    kicker: "What you want",
-    summary:
-      "Make a list of goals, choose a focus, and do the self work that lets you walk in knowing what you want, with confidence and authenticity.",
-    lessons: [
-      {
-        slug: "write-the-list",
-        title: "Write the list",
-        minutes: 8,
-        dek: "A goal you have not written down is still a wish. The list is how you find out what you actually want.",
-        blocks: [
-          {
-            type: "p",
-            text: "Before you can be confident in a room, you need a page that says what you are there for. Most people carry a fog of wants: a better book, a trip, a feeling of being taken seriously, a picture they saw and hoped was their future. Fog does not tell you what to practice on Tuesday. A list does. This lesson is only the writing. You are not choosing yet, and you are not performing a five-year plan.",
-          },
-          {
-            type: "h",
-            text: "Three kinds of goals, kept apart",
-          },
-          {
-            type: "p",
-            text: "Write in three short columns. Work: the photographs, events, and rooms you want to be in. Craft: the skills you want in your body, such as a walk you can repeat, a pose you can find, a sentence you can say. Self: how you want to operate while you do those things, including the way you want to feel when someone asks what you are pursuing. If a line could sit in two columns, put it where you would notice if it were missing. Do not write \"be successful.\" Write the thing you would recognize if it happened.",
-          },
-          {
-            type: "h",
-            text: "Make each line specific enough to test",
-          },
-          {
-            type: "p",
-            text: "\"Get seen\" cannot be checked. \"Have a current book I can hand someone without explaining it\" can. \"Be confident\" cannot. \"Walk into one event able to say what I want in a single sentence\" can. Give each goal a season if you know one, and leave the date off if you do not. A false date is a way of pretending the goal is more finished than it is. Truth is more useful than a tidy calendar.",
-          },
-          {
-            type: "quote",
-            text: "If you cannot tell whether it happened, it is not on the list yet.",
-          },
-          {
-            type: "p",
-            text: "Set a timer for twenty minutes and write without editing. Then read the page once and cross out anything you wrote because it sounded like a person you follow, not like you. What remains is the raw list. Keep it where you will see it: one note on your phone, or one page in a notebook. Do not spread it across five apps. You will choose a focus in the next lesson. Today the work is to have the whole want, in your own words, in one place.",
-          },
-          {
-            type: "list",
-            title: "A list you can use",
-            items: [
-              "Three columns: work, craft, and self.",
-              "Each line names something you could recognize.",
-              "Nothing is there only because it sounds impressive.",
-              "The page lives in one place.",
-              "You have not ranked it yet.",
-            ],
-          },
-        ],
-      },
-      {
-        slug: "choose-a-focus",
-        title: "Choose a focus",
-        minutes: 7,
-        dek: "The list can be long. The focus is the small part you are actually working this season.",
-        blocks: [
-          {
-            type: "p",
-            text: "A full list is honest. It is also too wide to practice. Goal focus is the decision to work one or two lines until they change how you show up, and to let the rest of the list wait without deleting it. People lose confidence when every day starts with twelve priorities. They feel authentic when the thing they are doing matches the thing they said mattered.",
-          },
-          {
-            type: "h",
-            text: "Pick what this season can hold",
-          },
-          {
-            type: "p",
-            text: "Read the list and mark the lines that would still matter if the next three months were ordinary: no surprise trip, no sudden feature, just the practice you can actually do. Choose one work goal and one craft or self goal. If you cannot choose, ask which line would make the others easier. A clear book makes the introduction easier. A sentence you trust makes the room easier. A walk you can repeat makes the photograph easier. Prefer the goal that opens the next honest action, not the one that flatters you most.",
-          },
-          {
-            type: "h",
-            text: "Write the focus as a job",
-          },
-          {
-            type: "p",
-            text: "Under the two lines, write what you will do in the next two weeks. Not the outcome. The work. \"Edit the book to eight frames and say why each one is there.\" \"Rehearse the introduction until it fits in one breath.\" \"Take the three poses again and keep only the ones I can repeat.\" A focus without a job is a wish you circled. The job is small enough to finish and close enough to the goal that finishing it teaches you whether the goal is real.",
-          },
-          {
-            type: "p",
-            text: "Look at the focus again in a month, not every morning. If a line has stopped being true, replace it and write down why. If it is still true and you have been avoiding the job, the focus is not the problem. Return to the job. The rest of the list stays written so you are not pretending those wants do not exist. They are simply not today's work.",
-          },
-          {
-            type: "list",
-            title: "A focus that can survive a month",
-            items: [
-              "One work goal and one craft or self goal.",
-              "Each one has a job for the next two weeks.",
-              "You can say the focus out loud in one sentence.",
-              "The rest of the list is saved, not shredded.",
-              "You will reread it in a month, not every hour.",
-            ],
-          },
-        ],
-      },
-      {
-        slug: "do-the-self-work",
-        title: "Do the self work",
-        minutes: 8,
-        dek: "Self work is the private practice that makes the public goal believable, including to you.",
-        blocks: [
-          {
-            type: "p",
-            text: "The list says what you want. Self work is how you become a person who can carry it without borrowing a personality. It is not a speech about your dream. It is the unglamorous hour: the practice you do when nobody is booking you, the edit you make when nobody is asking for the book, and the honest note you write about what you avoided. Confidence that skips this part is a costume. It comes off the first time someone asks a plain question.",
-          },
-          {
-            type: "h",
-            text: "What the hour is for",
-          },
-          {
-            type: "p",
-            text: "Give the self work a repeating hour you can keep. In that hour, do one piece of the focus and one piece of honesty. The piece of the focus might be the walk, the three poses, the digitals, the caption, or the follow-up you owe. The piece of honesty is a few lines: what you did, what you skipped, and whether the goal still sounds like you when you say it alone. If it only sounds like you when you are explaining it to someone else, it is not yours yet. Stay with that. Do not replace the goal in the same hour. Notice it, and come back on the monthly read.",
-          },
-          {
-            type: "h",
-            text: "Keep it physical and specific",
-          },
-          {
-            type: "p",
-            text: "Self work fails when it turns into a mood. \"Work on my confidence\" is a mood. \"Say my focus sentence into the phone, watch it once, and note the moment I look away\" is work. \"Be more authentic\" is a mood. \"Compare my introduction, my book, and my last post, and write the one place they disagree\" is work. The disagreement is useful. It shows you which version you are actually living. Choose that one, or change the practice until the versions match. Do not collect a fourth version for the occasion.",
-          },
-          {
-            type: "quote",
-            text: "The private hour is where the public sentence gets its spine.",
-          },
-          {
-            type: "p",
-            text: "Protect the hour the way you would protect a call time. Put the phone in another room unless it is the tool for the exercise. When you finish, stop. More self work than you planned becomes rumination, and rumination is not the same as knowing what you want. You are building a person who can walk into a room and operate, not a person who has thought about the room forever.",
-          },
-          {
-            type: "list",
-            title: "One hour, kept",
-            items: [
-              "A time you can repeat.",
-              "One piece of the focus, done.",
-              "A few lines on what you skipped.",
-              "One check: does the goal still sound like you alone?",
-              "A stop, so the hour does not become the whole day.",
-            ],
-          },
-        ],
-      },
-      {
-        slug: "confidence-you-can-use",
-        title: "Confidence you can use",
-        minutes: 7,
-        dek: "Usable confidence is knowing the next action because you know what you want. It is not a performance of certainty.",
-        blocks: [
-          {
-            type: "p",
-            text: "People try to feel confident before they have decided anything. The feeling does not arrive on command. What you can build is a way of operating: you know the focus, you know the job in front of you, and you can say both without a speech. That is confidence another person can actually meet. A bright mood that collapses when the question is specific is not confidence. It is hope with good posture.",
-          },
-          {
-            type: "h",
-            text: "One sentence, then the next action",
-          },
-          {
-            type: "p",
-            text: "Before an event, a meeting, or a camera, write two lines. Line one is the focus, in the words from your list. Line two is the action you will take in that room: the introduction, the pose, the question, the follow-up you intend to send. Read them once. Then go do line two. If you feel unsteady, you do not need a new personality. You need to return to the two lines. Uncertainty is allowed. Forgetting what you came to do is what makes you look lost.",
-          },
-          {
-            type: "h",
-            text: "Do not borrow a louder version",
-          },
-          {
-            type: "p",
-            text: "Confidence gets cheap when you inflate the goal to match the room. If your focus is a clear book and a true introduction, do not announce a career you have not started. The quiet version, said cleanly, is stronger than a large version you have to defend. Practice the sentence at home until you can say it and stop. The stop is part of the confidence. People trust a person who knows when the answer is finished.",
-          },
-          {
-            type: "p",
-            text: "After the room, write what happened in three lines: what you did from the list, what you avoided, and whether you still want the same focus. Confidence grows when the record matches the intention often enough that you believe yourself. If the record is full of avoidance, the remedy is a smaller job, not a louder claim. You are training a person who can operate on an ordinary day, which is the only kind of confidence that lasts past the entrance.",
-          },
-          {
-            type: "list",
-            title: "Before you walk in",
-            items: [
-              "The focus fits in one sentence.",
-              "You know the one action this room is for.",
-              "You can say it and stop.",
-              "You are not announcing a result you do not have.",
-              "You know where you will write the three lines afterward.",
-            ],
-          },
-        ],
-      },
-      {
-        slug: "authenticity-you-can-repeat",
-        title: "Authenticity you can repeat",
-        minutes: 8,
-        dek: "Authenticity is the match between what you want, what you show, and how you act. It has to be repeatable, not a mood.",
-        blocks: [
-          {
-            type: "p",
-            text: "Authenticity is not a style you put on for a caption. It is the agreement between the list, the focus, the book, the way you introduce yourself, and the way you behave when the day is ordinary. If those pieces describe different people, you will feel like a fraud even when everyone is being kind, because you can hear the seam. The work is to close the seam until you can repeat the same person.",
-          },
-          {
-            type: "h",
-            text: "Find the disagreement on purpose",
-          },
-          {
-            type: "p",
-            text: "Lay four things next to each other: the focus sentence, the first image in the book, the line on your profile, and the introduction you actually use. Read them as if you were a stranger. Where do they argue? A book that is all experiment and a sentence that asks for commercial work is an argument. A profile that claims a life the list does not mention is an argument. Choose the version that matches what you wrote when you were alone. Change the other pieces to meet it. Do not keep both and hope the room picks the one you prefer today.",
-          },
-          {
-            type: "h",
-            text: "Operate as that person",
-          },
-          {
-            type: "p",
-            text: "In the room, authenticity looks plain. You answer the question you were asked. You show the work you actually have. You follow up on the conversation you actually had. You do not invent a warmer, harder, or more successful edition of yourself because the lighting is good. The posing, the walk, and the clothes still matter. They are how this person is seen. They are not a replacement for the person. If a choice would impress the room and betray the list, do not make it and call it growth. Growth is a change you make on the list first, in writing, where you can see it.",
-          },
-          {
-            type: "quote",
-            text: "Be the same person in the notebook, the book, and the room.",
-          },
-          {
-            type: "p",
-            text: "Repeat it until it is boring. Boring is the point. A person who knows what they want does not need a new identity for each event. They need the list, the focus, the hour of self work, and the nerve to act like those things are true. That is confidence. That is authenticity. They are not feelings you wait for. They are the result of having decided, and of letting the decision show.",
-          },
-          {
-            type: "list",
-            title: "A check you can do before you leave",
-            items: [
-              "The focus sentence, the book, and the introduction agree.",
-              "You can point to the goal without a new story.",
-              "The action you planned is still the action you will take.",
-              "Nothing you are about to say is a person you have not written down.",
-              "You could do this version again next time.",
             ],
           },
         ],
