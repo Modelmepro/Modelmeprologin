@@ -29,29 +29,34 @@ type RemoteLessonRow = {
   updated_at: string;
 };
 
+type RemoteChapterRow = {
+  slug: string;
+  title: string;
+  kicker: string;
+  summary: string;
+  position: number;
+  deleted: boolean;
+  updated_at: string;
+};
+
 type CachedLesson = LessonEdit & {
   deleted: boolean;
   position: number;
 };
 
-const LESSON_PLAN_KEY = "mmp.lessonPlan.v1";
-const CHANGE_EVENT = "mmp-lessons";
-
-const remoteLessons = new Map<string, CachedLesson>();
-
-type StoredCourse = {
+type CachedChapter = {
   slug: string;
-  number: string;
   title: string;
   kicker: string;
   summary: string;
+  position: number;
+  deleted: boolean;
 };
 
-type LessonPlan = {
-  courseOrder: string[];
-  addedCourses: StoredCourse[];
-  titles: Record<string, string>;
-};
+const CHANGE_EVENT = "mmp-lessons";
+
+const remoteLessons = new Map<string, CachedLesson>();
+const remoteChapters = new Map<string, CachedChapter>();
 
 function isMedia(value: unknown): value is LessonMedia {
   if (!value || typeof value !== "object") return false;
@@ -84,7 +89,7 @@ function lessonKey(courseSlug: string, lessonSlug: string): string {
   return `${courseSlug}/${lessonSlug}`;
 }
 
-function parseRemoteRow(row: RemoteLessonRow): CachedLesson {
+function parseRemoteLesson(row: RemoteLessonRow): CachedLesson {
   const blocks = Array.isArray(row.blocks) ? row.blocks.filter(isBlock) : [];
   const media = Array.isArray(row.media) ? row.media.filter(isMedia) : [];
   return {
@@ -99,62 +104,45 @@ function parseRemoteRow(row: RemoteLessonRow): CachedLesson {
   };
 }
 
+function parseRemoteChapter(row: RemoteChapterRow): CachedChapter {
+  return {
+    slug: row.slug,
+    title: row.title,
+    kicker: row.kicker ?? "Lesson",
+    summary: row.summary ?? "",
+    position: typeof row.position === "number" ? row.position : 0,
+    deleted: Boolean(row.deleted),
+  };
+}
+
 export async function syncLessonsFromSupabase(): Promise<void> {
-  const { data, error } = await supabase
-    .from("lessons")
-    .select("course_slug, lesson_slug, title, dek, blocks, media, deleted, position, updated_at");
-  if (error || !data) return;
-  remoteLessons.clear();
-  for (const row of data as RemoteLessonRow[]) {
-    const parsed = parseRemoteRow(row);
-    remoteLessons.set(lessonKey(parsed.courseSlug, parsed.lessonSlug), parsed);
-  }
-  notify();
-}
+  const [lessonsRes, chaptersRes] = await Promise.all([
+    supabase
+      .from("lessons")
+      .select("course_slug, lesson_slug, title, dek, blocks, media, deleted, position, updated_at"),
+    supabase
+      .from("chapters")
+      .select("slug, title, kicker, summary, position, deleted, updated_at"),
+  ]);
 
-function isStoredCourse(value: unknown): value is StoredCourse {
-  if (!value || typeof value !== "object") return false;
-  const course = value as Partial<StoredCourse>;
-  return (
-    typeof course.slug === "string" &&
-    typeof course.number === "string" &&
-    typeof course.title === "string" &&
-    typeof course.kicker === "string" &&
-    typeof course.summary === "string"
-  );
-}
-
-function readPlan(): LessonPlan {
-  try {
-    const raw = localStorage.getItem(LESSON_PLAN_KEY);
-    if (!raw) return { courseOrder: [], addedCourses: [], titles: {} };
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return { courseOrder: [], addedCourses: [], titles: {} };
-    const plan = parsed as Partial<LessonPlan>;
-    const titles: Record<string, string> = {};
-    if (plan.titles && typeof plan.titles === "object") {
-      for (const [slug, title] of Object.entries(plan.titles)) {
-        if (typeof title === "string") titles[slug] = title;
-      }
+  let changed = false;
+  if (!lessonsRes.error && lessonsRes.data) {
+    remoteLessons.clear();
+    for (const row of lessonsRes.data as RemoteLessonRow[]) {
+      const parsed = parseRemoteLesson(row);
+      remoteLessons.set(lessonKey(parsed.courseSlug, parsed.lessonSlug), parsed);
     }
-    return {
-      courseOrder: Array.isArray(plan.courseOrder) && plan.courseOrder.every((slug) => typeof slug === "string") ? plan.courseOrder : [],
-      addedCourses: Array.isArray(plan.addedCourses) ? plan.addedCourses.filter(isStoredCourse) : [],
-      titles,
-    };
-  } catch {
-    return { courseOrder: [], addedCourses: [], titles: {} };
+    changed = true;
   }
-}
-
-function writePlan(plan: LessonPlan) {
-  localStorage.setItem(LESSON_PLAN_KEY, JSON.stringify(plan));
-  notify();
-}
-
-function withTitle(course: Course, titles: Record<string, string>): Course {
-  const title = titles[course.slug];
-  return title ? { ...course, title } : course;
+  if (!chaptersRes.error && chaptersRes.data) {
+    remoteChapters.clear();
+    for (const row of chaptersRes.data as RemoteChapterRow[]) {
+      const parsed = parseRemoteChapter(row);
+      remoteChapters.set(parsed.slug, parsed);
+    }
+    changed = true;
+  }
+  if (changed) notify();
 }
 
 export function lessonsForCourse(course: Course): Lesson[] {
@@ -163,7 +151,11 @@ export function lessonsForCourse(course: Course): Lesson[] {
     .map((lesson) => applyLessonEdit(course.slug, lesson));
 }
 
-export async function deleteLesson(courseSlug: string, lessonSlug: string, title = ""): Promise<{ ok: true } | { ok: false; message: string }> {
+export async function deleteLesson(
+  courseSlug: string,
+  lessonSlug: string,
+  title = "",
+): Promise<{ ok: true } | { ok: false; message: string }> {
   const { error } = await supabase.from("lessons").upsert(
     {
       course_slug: courseSlug,
@@ -193,57 +185,125 @@ export async function deleteLesson(courseSlug: string, lessonSlug: string, title
 }
 
 export function orderedCourses(builtIn: Course[]): Course[] {
-  const plan = readPlan();
-  const bySlug = new Map<string, Course>();
-  for (const course of builtIn) bySlug.set(course.slug, withTitle(course, plan.titles));
-  for (const added of plan.addedCourses) {
-    if (bySlug.has(added.slug)) continue;
-    bySlug.set(added.slug, withTitle({ ...added, lessons: [] }, plan.titles));
+  const result: Course[] = [];
+  const seen = new Set<string>();
+
+  for (const course of builtIn) {
+    seen.add(course.slug);
+    const override = remoteChapters.get(course.slug);
+    if (override?.deleted) continue;
+    result.push(
+      override
+        ? { ...course, title: override.title || course.title }
+        : course,
+    );
   }
-  const base = [...builtIn.map((course) => course.slug), ...plan.addedCourses.map((course) => course.slug)];
-  const known = new Set(base);
-  const kept = plan.courseOrder.filter((slug) => known.has(slug));
-  const rest = base.filter((slug) => !kept.includes(slug));
-  return [...kept, ...rest]
-    .map((slug) => bySlug.get(slug))
-    .filter((course): course is Course => Boolean(course));
+
+  for (const chapter of remoteChapters.values()) {
+    if (seen.has(chapter.slug) || chapter.deleted) continue;
+    result.push({
+      slug: chapter.slug,
+      number: String(result.length + 1).padStart(2, "0"),
+      title: chapter.title,
+      kicker: chapter.kicker,
+      summary: chapter.summary,
+      lessons: [],
+    });
+  }
+
+  return result;
 }
 
-export function saveCourseOrder(builtIn: Course[], slugs: string[]) {
-  const plan = readPlan();
-  const current = orderedCourses(builtIn).map((course) => course.slug);
-  const known = new Set(current);
-  const next = slugs.filter((slug) => known.has(slug));
-  const rest = current.filter((slug) => !next.includes(slug));
-  writePlan({ ...plan, courseOrder: [...next, ...rest] });
-}
-
-export function addCourse(builtIn: Course[]): StoredCourse {
-  const plan = readPlan();
-  const course: StoredCourse = {
-    slug: `added-course-${crypto.randomUUID()}`,
-    number: String(builtIn.length + plan.addedCourses.length + 1).padStart(2, "0"),
-    title: "New lesson",
+export async function addCourse(
+  builtIn: Course[],
+): Promise<{ ok: true; slug: string; title: string } | { ok: false; message: string }> {
+  const slug = `added-course-${crypto.randomUUID()}`;
+  const title = "New chapter";
+  const position = orderedCourses(builtIn).length + 1;
+  const { error } = await supabase.from("chapters").upsert(
+    {
+      slug,
+      title,
+      kicker: "Lesson",
+      summary: "",
+      position,
+      deleted: false,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "slug" },
+  );
+  if (error) return { ok: false, message: error.message };
+  remoteChapters.set(slug, {
+    slug,
+    title,
     kicker: "Lesson",
     summary: "",
-  };
-  writePlan({
-    ...plan,
-    addedCourses: [...plan.addedCourses, course],
-    courseOrder: [...orderedCourses(builtIn).map((item) => item.slug), course.slug],
-    titles: { ...plan.titles, [course.slug]: course.title },
+    position,
+    deleted: false,
   });
-  return course;
+  notify();
+  return { ok: true, slug, title };
 }
 
-export function saveCourseTitle(slug: string, title: string) {
-  const trimmed = title.trim() || "New lesson";
-  const plan = readPlan();
-  writePlan({
-    ...plan,
-    addedCourses: plan.addedCourses.map((course) => (course.slug === slug ? { ...course, title: trimmed } : course)),
-    titles: { ...plan.titles, [slug]: trimmed },
+export async function saveCourseTitle(
+  slug: string,
+  title: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const trimmed = title.trim() || "New chapter";
+  const existing = remoteChapters.get(slug);
+  const { error } = await supabase.from("chapters").upsert(
+    {
+      slug,
+      title: trimmed,
+      kicker: existing?.kicker ?? "Lesson",
+      summary: existing?.summary ?? "",
+      position: existing?.position ?? 0,
+      deleted: false,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "slug" },
+  );
+  if (error) return { ok: false, message: error.message };
+  remoteChapters.set(slug, {
+    slug,
+    title: trimmed,
+    kicker: existing?.kicker ?? "Lesson",
+    summary: existing?.summary ?? "",
+    position: existing?.position ?? 0,
+    deleted: false,
   });
+  notify();
+  return { ok: true };
+}
+
+export async function deleteChapter(
+  slug: string,
+  title: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const existing = remoteChapters.get(slug);
+  const { error } = await supabase.from("chapters").upsert(
+    {
+      slug,
+      title,
+      kicker: existing?.kicker ?? "Lesson",
+      summary: existing?.summary ?? "",
+      position: existing?.position ?? 0,
+      deleted: true,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "slug" },
+  );
+  if (error) return { ok: false, message: error.message };
+  remoteChapters.set(slug, {
+    slug,
+    title,
+    kicker: existing?.kicker ?? "Lesson",
+    summary: existing?.summary ?? "",
+    position: existing?.position ?? 0,
+    deleted: true,
+  });
+  notify();
+  return { ok: true };
 }
 
 export function subscribeLessonEdits(onChange: () => void): () => void {
@@ -286,7 +346,10 @@ export async function saveLessonEdit(edit: LessonEdit): Promise<{ ok: true } | {
   return { ok: true };
 }
 
-export async function restoreLessonEdit(courseSlug: string, lessonSlug: string): Promise<{ ok: true } | { ok: false; message: string }> {
+export async function restoreLessonEdit(
+  courseSlug: string,
+  lessonSlug: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
   const { error } = await supabase
     .from("lessons")
     .delete()

@@ -442,9 +442,18 @@ h1, h2, h3, p { margin: 0; }
   font: inherit;
   font-weight: 400;
 }
-.plan-order { list-style: none; margin: 0.8rem 0 1rem; padding: 0; display: grid; gap: 0.45rem; max-width: 28rem; }
-.plan-order li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-.plan-order input { width: 4.2rem; }
+.chapter-action-list { list-style: none; margin: 1rem 0 1.4rem; padding: 0; display: grid; gap: 0.7rem; max-width: 36rem; text-align: left; }
+.chapter-action-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.chapter-action-list .chapter-name { flex: 1 1 10rem; }
+.chapter-action-list select {
+  width: auto;
+  min-width: 8.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  background: #140e2c;
+  color: var(--ink);
+  text-align: left;
+}
 .admin-course-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1.4rem; }
 .admin-course-row h3 { flex: 1 1 12rem; margin: 0; }
 .admin-course-row .btn:disabled { opacity: 0.35; cursor: default; }
@@ -484,7 +493,6 @@ h1, h2, h3, p { margin: 0; }
 .checkout-form,
 .feed-composer,
 .page-edit,
-.plan-order,
 .puzzle {
   width: min(24rem, 100%, calc(100vw - 46vw));
   max-width: 100%;
@@ -498,8 +506,7 @@ h1, h2, h3, p { margin: 0; }
 .feed-composer,
 .feed-composer textarea,
 .page-edit,
-.plan-order,
-.plan-order label,
+.chapter-action-list,
 .puzzle {
   text-align: left;
 }

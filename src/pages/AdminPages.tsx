@@ -4,9 +4,6 @@ import { courses, type LessonBlock } from "../content/courses";
 import { readFileAsDataUrl, readAgencies, readModelDirectory, removeModelProfile, setAgencyStatus, subscribeAgency } from "../lib/agencyPortal";
 import { EMAIL_CONFIRMATION, pauseAuthAdoption, signInOrRegister, signOutAccount } from "../lib/accountAuth";
 import {
-  addAdmin,
-  readAddedAdmins,
-  removeAddedAdmin,
   signInFounder,
   signOutAdmin,
   subscribeAdmin,
@@ -16,7 +13,7 @@ import { removeBuyerProfile, readProfiles, subscribeDirectory } from "../lib/dem
 import { clearFreeProfile, readFreeProfile, subscribeFeed } from "../lib/feed";
 import { LessonBody } from "../components/LessonBody";
 import { PuzzleCaptcha } from "../components/PuzzleCaptcha";
-import { addCourse, applyLessonEdit, deleteLesson, lessonsForCourse, orderedCourses, restoreLessonEdit, saveCourseOrder, saveCourseTitle, saveLessonEdit, subscribeLessonEdits, syncLessonsFromSupabase, type LessonEdit } from "../lib/lessonEdits";
+import { addCourse, applyLessonEdit, deleteChapter, deleteLesson, lessonsForCourse, orderedCourses, restoreLessonEdit, saveCourseTitle, saveLessonEdit, subscribeLessonEdits, syncLessonsFromSupabase, type LessonEdit } from "../lib/lessonEdits";
 import { usePageTitle } from "../lib/usePageTitle";
 
 const FILE_LIMIT = 1_200_000;
@@ -215,12 +212,10 @@ export function AdminHomePage() {
   const [draft, setDraft] = useState<LessonEdit | null>(null);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
-  const [adminName, setAdminName] = useState("");
-  const [adminCode, setAdminCode] = useState("");
   const [preview, setPreview] = useState<{ courseSlug: string; lessonSlug: string } | null>(null);
   const [courseTitle, setCourseTitle] = useState<{ slug: string; title: string } | null>(null);
   const [planSlug, setPlanSlug] = useState(() => orderedCourses(courses)[0]?.slug ?? "");
-  const [orderNumbers, setOrderNumbers] = useState<Record<string, string>>({});
+  const [chapterActions, setChapterActions] = useState<Record<string, "" | "edit" | "view" | "delete">>({});
   const [lessonActions, setLessonActions] = useState<Record<string, "view" | "edit" | "delete">>({});
   void revision;
 
@@ -234,7 +229,6 @@ export function AdminHomePage() {
   const buyers = readProfiles();
   const directory = readModelDirectory();
   const agencies = readAgencies();
-  const admins = readAddedAdmins();
 
   function updateBlock(index: number, text: string) {
     setDraft((current) => {
@@ -335,34 +329,50 @@ export function AdminHomePage() {
     setNote("Lesson restored.");
   }
 
-  function onAddAdmin(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const result = addAdmin(adminName, adminCode);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
-    setAdminName("");
-    setAdminCode("");
-    setError("");
-    setNote("Admin added. There is still no public signup.");
-  }
-
   const groups = orderedCourses(courses);
   const plan = groups.find((group) => group.slug === planSlug) ?? groups[0];
 
-  function saveOrder(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const ranked = groups.map((group, index) => {
-      const raw = orderNumbers[group.slug];
-      const value = raw === undefined || raw.trim() === "" ? index + 1 : Number(raw);
-      return { slug: group.slug, index, place: Number.isFinite(value) ? value : index + 1 };
+  async function runChapterAction(slug: string, title: string) {
+    const action = chapterActions[slug] ?? "";
+    if (!action) return;
+    if (action === "view") {
+      setPlanSlug(slug);
+      setCourseTitle(null);
+      setDraft(null);
+      setPreview(null);
+      setError("");
+      return;
+    }
+    if (action === "edit") {
+      setPlanSlug(slug);
+      setCourseTitle({ slug, title });
+      setDraft(null);
+      setPreview(null);
+      setError("");
+      return;
+    }
+    if (!window.confirm(`Delete chapter "${title}"? This removes the chapter from the curriculum.`)) {
+      return;
+    }
+    const result = await deleteChapter(slug, title);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    setChapterActions((current) => {
+      const next = { ...current };
+      delete next[slug];
+      return next;
     });
-    ranked.sort((a, b) => a.place - b.place || a.index - b.index);
-    saveCourseOrder(courses, ranked.map((item) => item.slug));
-    setOrderNumbers({});
-    setNote("Lesson order saved.");
+    if (planSlug === slug) {
+      const remaining = orderedCourses(courses).filter((group) => group.slug !== slug);
+      setPlanSlug(remaining[0]?.slug ?? "");
+    }
+    setCourseTitle((current) => (current?.slug === slug ? null : current));
+    setDraft((current) => (current?.courseSlug === slug ? null : current));
+    setPreview((current) => (current?.courseSlug === slug ? null : current));
     setError("");
+    setNote("Chapter deleted.");
   }
 
   return (
@@ -407,55 +417,76 @@ export function AdminHomePage() {
         <button
           type="button"
           className="btn btn-solid"
-          onClick={() => {
-            const created = addCourse(courses);
+          onClick={async () => {
+            const created = await addCourse(courses);
+            if (!created.ok) {
+              setError(created.message);
+              return;
+            }
             setPlanSlug(created.slug);
             setCourseTitle({ slug: created.slug, title: created.title });
             setDraft(null);
             setPreview(null);
+            setError("");
+            setNote("Chapter added.");
           }}
         >
-          Add lesson
+          Add chapter
         </button>
-        <form className="plan-order-form" aria-label="Lesson plan order" onSubmit={saveOrder}>
-          <ol className="plan-order">
-            {groups.map((group, index) => (
+        <ol className="chapter-action-list" aria-label="Chapters">
+          {groups.map((group) => {
+            const action = chapterActions[group.slug] ?? "";
+            return (
               <li key={group.slug}>
-                <label htmlFor={`plan-order-${group.slug}`}>{group.title}</label>
-                <input
-                  id={`plan-order-${group.slug}`}
-                  type="number"
-                  min={1}
-                  inputMode="numeric"
-                  aria-label={`${group.title} order`}
-                  value={orderNumbers[group.slug] ?? String(index + 1)}
-                  onChange={(event) => setOrderNumbers((current) => ({ ...current, [group.slug]: event.target.value }))}
-                />
+                <span className="chapter-name">{group.title}</span>
+                <select
+                  aria-label={`Action for ${group.title}`}
+                  value={action}
+                  onChange={(event) => {
+                    const next = event.target.value as "" | "edit" | "view" | "delete";
+                    setChapterActions((current) => ({ ...current, [group.slug]: next }));
+                  }}
+                >
+                  <option value="">Choose action</option>
+                  <option value="edit">Edit</option>
+                  <option value="view">View</option>
+                  <option value="delete">Delete</option>
+                </select>
+                {action ? (
+                  <button
+                    type="button"
+                    className="btn btn-solid"
+                    onClick={() => void runChapterAction(group.slug, group.title)}
+                  >
+                    Submit
+                  </button>
+                ) : null}
               </li>
-            ))}
-          </ol>
-          <button type="submit" className="btn btn-solid">
-            Save order
-          </button>
-        </form>
+            );
+          })}
+        </ol>
         {plan ? (
             <div>
               <div className="admin-course-row">
                 <h3>{plan.title}</h3>
-                <button type="button" className="btn btn-line" onClick={() => setCourseTitle({ slug: plan.slug, title: plan.title })}>
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-solid"
-                  onClick={() => {
-                    saveCourseTitle(plan.slug, courseTitle?.slug === plan.slug ? courseTitle.title : plan.title);
-                    setNote("Lesson saved.");
-                    setError("");
-                  }}
-                >
-                  Submit
-                </button>
+                {courseTitle?.slug === plan.slug ? (
+                  <button
+                    type="button"
+                    className="btn btn-solid"
+                    onClick={async () => {
+                      const result = await saveCourseTitle(plan.slug, courseTitle.title);
+                      if (!result.ok) {
+                        setError(result.message);
+                        return;
+                      }
+                      setCourseTitle(null);
+                      setNote("Chapter saved.");
+                      setError("");
+                    }}
+                  >
+                    Save title
+                  </button>
+                ) : null}
               </div>
               {courseTitle?.slug === plan.slug ? (
                 <div className="field">
@@ -668,39 +699,6 @@ export function AdminHomePage() {
             </li>
           ))}
         </ul>
-      </section>
-
-      <section className="section" aria-label="Other admins">
-        <h2>Other admins</h2>
-        <p>There is no public admin signup.</p>
-        <ul>
-          {admins.map((admin) => (
-            <li key={admin.id}>
-              {admin.name}
-              <button type="button" onClick={() => removeAddedAdmin(admin.id)}>
-                Remove
-              </button>
-            </li>
-          ))}
-        </ul>
-        <form className="checkout-form" onSubmit={onAddAdmin}>
-          <div className="field">
-            <label htmlFor="new-admin-name">Name</label>
-            <input id="new-admin-name" value={adminName} onChange={(event) => setAdminName(event.target.value)} />
-          </div>
-          <div className="field">
-            <label htmlFor="new-admin-code">Code</label>
-            <input
-              id="new-admin-code"
-              value={adminCode}
-              autoComplete="off"
-              onChange={(event) => setAdminCode(event.target.value)}
-            />
-          </div>
-          <button className="btn btn-solid" type="submit">
-            Add admin
-          </button>
-        </form>
       </section>
     </div>
   );
