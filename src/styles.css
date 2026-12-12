@@ -451,6 +451,15 @@ h1, h2, h3, p { margin: 0; }
 .admin-lesson-list { list-style: none; margin: 0.6rem 0 1.4rem; padding: 0; display: grid; gap: 0.7rem; }
 .admin-lesson-list li { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
 .admin-lesson-list .lesson-name { flex: 1 1 14rem; }
+.admin-lesson-list select {
+  width: auto;
+  min-width: 7.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  background: #140e2c;
+  color: var(--ink);
+  text-align: left;
+}
 .admin-lesson-list .btn:disabled { opacity: 0.35; cursor: default; }
 .model-preview { margin: 1.5rem 0 2rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 .lesson-media { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 1rem; }

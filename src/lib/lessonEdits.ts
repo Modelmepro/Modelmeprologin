@@ -32,6 +32,7 @@ type LessonPlan = {
   courseOrder: string[];
   addedCourses: StoredCourse[];
   titles: Record<string, string>;
+  deletedLessons: string[];
 };
 
 function readEdits(): LessonEdit[] {
@@ -108,9 +109,9 @@ function isStoredCourse(value: unknown): value is StoredCourse {
 function readPlan(): LessonPlan {
   try {
     const raw = localStorage.getItem(LESSON_PLAN_KEY);
-    if (!raw) return { courseOrder: [], addedCourses: [], titles: {} };
+    if (!raw) return { courseOrder: [], addedCourses: [], titles: {}, deletedLessons: [] };
     const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return { courseOrder: [], addedCourses: [], titles: {} };
+    if (!parsed || typeof parsed !== "object") return { courseOrder: [], addedCourses: [], titles: {}, deletedLessons: [] };
     const plan = parsed as Partial<LessonPlan>;
     const titles: Record<string, string> = {};
     if (plan.titles && typeof plan.titles === "object") {
@@ -122,9 +123,13 @@ function readPlan(): LessonPlan {
       courseOrder: Array.isArray(plan.courseOrder) && plan.courseOrder.every((slug) => typeof slug === "string") ? plan.courseOrder : [],
       addedCourses: Array.isArray(plan.addedCourses) ? plan.addedCourses.filter(isStoredCourse) : [],
       titles,
+      deletedLessons:
+        Array.isArray(plan.deletedLessons) && plan.deletedLessons.every((key) => typeof key === "string")
+          ? plan.deletedLessons
+          : [],
     };
   } catch {
-    return { courseOrder: [], addedCourses: [], titles: {} };
+    return { courseOrder: [], addedCourses: [], titles: {}, deletedLessons: [] };
   }
 }
 
@@ -138,8 +143,24 @@ function withTitle(course: Course, titles: Record<string, string>): Course {
   return title ? { ...course, title } : course;
 }
 
+function lessonKey(courseSlug: string, lessonSlug: string): string {
+  return `${courseSlug}/${lessonSlug}`;
+}
+
 export function lessonsForCourse(course: Course): Lesson[] {
-  return course.lessons.map((lesson) => applyLessonEdit(course.slug, lesson));
+  const deleted = new Set(readPlan().deletedLessons);
+  return course.lessons
+    .filter((lesson) => !deleted.has(lessonKey(course.slug, lesson.slug)))
+    .map((lesson) => applyLessonEdit(course.slug, lesson));
+}
+
+export function deleteLesson(courseSlug: string, lessonSlug: string) {
+  const key = lessonKey(courseSlug, lessonSlug);
+  const plan = readPlan();
+  if (!plan.deletedLessons.includes(key)) {
+    writePlan({ ...plan, deletedLessons: [...plan.deletedLessons, key] });
+  }
+  restoreLessonEdit(courseSlug, lessonSlug);
 }
 
 export function orderedCourses(builtIn: Course[]): Course[] {

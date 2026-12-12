@@ -16,7 +16,7 @@ import { removeBuyerProfile, readProfiles, subscribeDirectory } from "../lib/dem
 import { clearFreeProfile, readFreeProfile, subscribeFeed } from "../lib/feed";
 import { LessonBody } from "../components/LessonBody";
 import { PuzzleCaptcha } from "../components/PuzzleCaptcha";
-import { addCourse, applyLessonEdit, lessonsForCourse, orderedCourses, restoreLessonEdit, saveCourseOrder, saveCourseTitle, saveLessonEdit, subscribeLessonEdits, type LessonEdit } from "../lib/lessonEdits";
+import { addCourse, applyLessonEdit, deleteLesson, lessonsForCourse, orderedCourses, restoreLessonEdit, saveCourseOrder, saveCourseTitle, saveLessonEdit, subscribeLessonEdits, type LessonEdit } from "../lib/lessonEdits";
 import { usePageTitle } from "../lib/usePageTitle";
 
 const FILE_LIMIT = 1_200_000;
@@ -221,6 +221,7 @@ export function AdminHomePage() {
   const [courseTitle, setCourseTitle] = useState<{ slug: string; title: string } | null>(null);
   const [planSlug, setPlanSlug] = useState(() => orderedCourses(courses)[0]?.slug ?? "");
   const [orderNumbers, setOrderNumbers] = useState<Record<string, string>>({});
+  const [lessonActions, setLessonActions] = useState<Record<string, "view" | "edit" | "delete">>({});
   void revision;
 
   if (!session) return <Navigate to="/admin/login" replace />;
@@ -275,21 +276,32 @@ export function AdminHomePage() {
     setPreview({ courseSlug: nextCourse, lessonSlug: nextLesson });
   }
 
-  function submitListed(nextCourse: string, nextLesson: string) {
-    const edit =
-      draft && draft.courseSlug === nextCourse && draft.lessonSlug === nextLesson
-        ? draft
-        : draftFor(nextCourse, nextLesson);
-    if (!edit) return;
-    try {
-      saveLessonEdit(edit);
-    } catch {
-      setError("The lesson could not be saved.");
+  function runLessonAction(courseSlug: string, lessonSlug: string, title: string) {
+    const key = `${courseSlug}/${lessonSlug}`;
+    const action = lessonActions[key] ?? "view";
+    if (action === "view") {
+      setDraft(null);
+      setPreview({ courseSlug, lessonSlug });
+      setError("");
       return;
     }
-    setPreview({ courseSlug: nextCourse, lessonSlug: nextLesson });
+    if (action === "edit") {
+      editLesson(courseSlug, lessonSlug);
+      setError("");
+      return;
+    }
+    if (!window.confirm(`Delete "${title}"? This removes the lesson from the course.`)) {
+      return;
+    }
+    deleteLesson(courseSlug, lessonSlug);
+    setDraft((current) =>
+      current && current.courseSlug === courseSlug && current.lessonSlug === lessonSlug ? null : current,
+    );
+    setPreview((current) =>
+      current && current.courseSlug === courseSlug && current.lessonSlug === lessonSlug ? null : current,
+    );
     setError("");
-    setNote("Lesson saved.");
+    setNote("Lesson deleted.");
   }
 
   function saveLesson() {
@@ -444,22 +456,30 @@ export function AdminHomePage() {
                 </div>
               ) : null}
               <ol className="admin-lesson-list">
-                {plan.lessons.map((lesson) => {
+                {lessonsForCourse(plan).map((lesson) => {
                   const shown = applyLessonEdit(plan.slug, lesson);
+                  const key = `${plan.slug}/${lesson.slug}`;
+                  const action = lessonActions[key] ?? "view";
                   return (
                     <li key={lesson.slug}>
                       <span className="lesson-name">{shown.title}</span>
-                      <button type="button" className="btn btn-line" onClick={() => editLesson(plan.slug, lesson.slug)}>
-                        Edit
-                      </button>
+                      <select
+                        aria-label={`Action for ${shown.title}`}
+                        value={action}
+                        onChange={(event) => {
+                          const next = event.target.value as "view" | "edit" | "delete";
+                          setLessonActions((current) => ({ ...current, [key]: next }));
+                        }}
+                      >
+                        <option value="view">View</option>
+                        <option value="edit">Edit</option>
+                        <option value="delete">Delete</option>
+                      </select>
                       <button
                         type="button"
-                        className="btn btn-line"
-                        onClick={() => setPreview({ courseSlug: plan.slug, lessonSlug: lesson.slug })}
+                        className="btn btn-solid"
+                        onClick={() => runLessonAction(plan.slug, lesson.slug, shown.title)}
                       >
-                        View
-                      </button>
-                      <button type="button" className="btn btn-solid" onClick={() => submitListed(plan.slug, lesson.slug)}>
                         Submit
                       </button>
                     </li>
