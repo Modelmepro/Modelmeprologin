@@ -44,6 +44,15 @@ async function stripeForm(secret: string, path: string, body?: URLSearchParams) 
 
 function sessionFields(plan: PlanId, origin: string): URLSearchParams {
   const fields = new URLSearchParams();
+  fields.set("ui_mode", "hosted_page");
+  fields.set("billing_address_collection", "auto");
+  fields.set("phone_number_collection[enabled]", "false");
+  fields.set("automatic_tax[enabled]", "false");
+  fields.set("allow_promotion_codes", "true");
+  fields.set("submit_type", "auto");
+  fields.set("saved_payment_method_options[payment_method_save]", "enabled");
+  fields.set("integration_identifier", "hosted_web_0002");
+  fields.set("origin_context", "web");
   fields.set("success_url", `${origin}/checkout?session_id={CHECKOUT_SESSION_ID}`);
   fields.set("cancel_url", `${origin}/checkout`);
   fields.set("metadata[plan]", plan);
@@ -52,6 +61,7 @@ function sessionFields(plan: PlanId, origin: string): URLSearchParams {
   fields.set("line_items[0][price_data][product_data][name]", "Model Me Pro lesson");
   if (plan === "installments") {
     fields.set("mode", "subscription");
+    fields.set("payment_method_collection", "always");
     fields.set("line_items[0][price_data][unit_amount]", "30000");
     fields.set(
       "line_items[0][price_data][product_data][description]",
