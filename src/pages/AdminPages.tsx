@@ -186,7 +186,7 @@ export function AdminLoginPage() {
     password.length >= 8;
 
   return (
-    <div className="wrap page-pad">
+    <div className="wrap page-pad admin-login">
       <header className="page-header">
         <p className="eyebrow">Admin</p>
         <h1>Admin sign in</h1>

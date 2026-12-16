@@ -442,13 +442,26 @@ h1, h2, h3, p { margin: 0; }
   font: inherit;
   font-weight: 400;
 }
+.admin-home.wrap,
+.admin-login.wrap,
+.course-page.wrap,
+.lesson-page.wrap {
+  width: min(36rem, calc(100% - 44vw));
+  margin-left: max(1.25rem, 4vw);
+  margin-right: auto;
+  text-align: left;
+}
+.lesson-page .lesson-layout {
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+}
 .admin-top-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  max-width: 40rem;
+  max-width: 100%;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--line);
 }
@@ -477,7 +490,7 @@ h1, h2, h3, p { margin: 0; }
   color: var(--gold);
 }
 .admin-panel {
-  max-width: 40rem;
+  max-width: 100%;
 }
 .admin-actions-row {
   display: flex;
@@ -497,7 +510,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .admin-course-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: baseline; margin-bottom: 0.8rem; }
 .admin-course-row h3 { margin: 0; }
-.admin-lesson-list { list-style: none; margin: 0.6rem 0 1.4rem; padding: 0; display: grid; gap: 0.7rem; max-width: 40rem; }
+.admin-lesson-list { list-style: none; margin: 0.6rem 0 1.4rem; padding: 0; display: grid; gap: 0.7rem; max-width: 100%; }
 .admin-lesson-list li { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; padding: 0.55rem 0; border-bottom: 1px solid var(--line); }
 .admin-lesson-list .lesson-name { flex: 1 1 14rem; text-align: left; }
 .admin-lesson-list .lesson-index { color: var(--muted); font-size: 0.85rem; margin-right: 0.45rem; }
@@ -568,7 +581,7 @@ h1, h2, h3, p { margin: 0; }
   padding: 0;
   display: grid;
   gap: 0.9rem;
-  max-width: 40rem;
+  max-width: 100%;
 }
 .admin-card {
   padding: 1rem 1.1rem;
@@ -825,7 +838,11 @@ h1, h2, h3, p { margin: 0; }
   .nav-desktop, .nav-tools .btn { display: none; }
   .menu-toggle { display: inline-flex; }
   .nav-bar { padding: 0 1.1rem; }
-  .wrap { width: min(1120px, calc(100% - 2rem)); }
+  .wrap,
+  .admin-home.wrap,
+  .admin-login.wrap,
+  .course-page.wrap,
+  .lesson-page.wrap { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; }
   .hero { min-height: 0; display: block; }
   .hero::after { display: none; }
   .hero img { position: relative; height: 62vh; object-position: 70% 20%; }

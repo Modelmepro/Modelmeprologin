@@ -37,7 +37,7 @@ export function LessonPage() {
   const followingCourse = nextCourse(course.slug);
 
   return (
-    <div className="wrap page-pad">
+    <div className="wrap page-pad lesson-page">
       <PageEditBar
         editing={editor.editing}
         error={editor.error}

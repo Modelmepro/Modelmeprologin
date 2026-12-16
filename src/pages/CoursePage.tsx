@@ -28,7 +28,7 @@ export function CoursePage() {
   const minutes = course.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
 
   return (
-    <div className="wrap page-pad">
+    <div className="wrap page-pad course-page">
       <PageEditBar
         editing={editor.editing}
         error={editor.error}
