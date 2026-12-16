@@ -243,6 +243,8 @@ export function AdminHomePage() {
   const [lessonActions, setLessonActions] = useState<Record<string, "view" | "edit" | "delete">>({});
   const [preview, setPreview] = useState<{ courseSlug: string; lessonSlug: string } | null>(null);
   const [draft, setDraft] = useState<LessonEdit | null>(null);
+  const [savingLesson, setSavingLesson] = useState(false);
+  const [editorError, setEditorError] = useState("");
   const previewRef = useRef<HTMLDivElement | null>(null);
   const editorRef = useRef<HTMLDivElement | null>(null);
 
@@ -394,6 +396,7 @@ export function AdminHomePage() {
     if (action === "edit") {
       setPreview(null);
       setDraft(draftFor(courseSlug, lessonSlug));
+      setEditorError("");
       setError("");
       setNote("");
       window.setTimeout(() => {
@@ -420,26 +423,50 @@ export function AdminHomePage() {
   }
 
   async function saveLesson() {
-    if (!draft) return;
-    const result = await saveLessonEdit(draft);
-    if (!result.ok) {
-      setError(result.message);
-      return;
-    }
+    if (!draft || savingLesson) return;
+    const savedCourseSlug = draft.courseSlug;
+    const savedLessonSlug = draft.lessonSlug;
+    const savedTitle = draft.title;
+    setSavingLesson(true);
+    setEditorError("");
     setError("");
-    setNote("Lesson saved.");
+    try {
+      const result = await saveLessonEdit(draft);
+      if (!result.ok) {
+        setEditorError(result.message);
+        setError(result.message);
+        return;
+      }
+      setDraft(null);
+      setPreview({ courseSlug: savedCourseSlug, lessonSlug: savedLessonSlug });
+      setEditorError("");
+      setError("");
+      setNote(`Saved "${savedTitle}".`);
+      window.setTimeout(() => {
+        previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 0);
+    } finally {
+      setSavingLesson(false);
+    }
   }
 
   async function restoreLesson() {
-    if (!draft) return;
-    const result = await restoreLessonEdit(draft.courseSlug, draft.lessonSlug);
-    if (!result.ok) {
-      setError(result.message);
-      return;
+    if (!draft || savingLesson) return;
+    setSavingLesson(true);
+    setEditorError("");
+    try {
+      const result = await restoreLessonEdit(draft.courseSlug, draft.lessonSlug);
+      if (!result.ok) {
+        setEditorError(result.message);
+        setError(result.message);
+        return;
+      }
+      setDraft(draftFor(draft.courseSlug, draft.lessonSlug));
+      setError("");
+      setNote("Lesson restored.");
+    } finally {
+      setSavingLesson(false);
     }
-    setDraft(draftFor(draft.courseSlug, draft.lessonSlug));
-    setError("");
-    setNote("Lesson restored.");
   }
 
   async function onDeleteActiveChapter() {
@@ -729,8 +756,15 @@ export function AdminHomePage() {
             <div ref={editorRef} className="checkout-form admin-lesson-editor" aria-label="Lesson editor">
               <div className="admin-panel-bar">
                 <p className="eyebrow">Editing lesson</p>
-                <button type="button" className="btn btn-line" onClick={() => setDraft(null)}>
-                  Close editor
+                <button
+                  type="button"
+                  className="btn btn-line"
+                  onClick={() => {
+                    setDraft(null);
+                    setEditorError("");
+                  }}
+                >
+                  Cancel / Back
                 </button>
               </div>
               <div className="field">
@@ -833,11 +867,37 @@ export function AdminHomePage() {
                   ))}
                 </ul>
               ) : null}
+              {editorError ? (
+                <p className="field-error" role="alert">
+                  {editorError}
+                </p>
+              ) : null}
               <div className="admin-actions-row">
-                <button type="button" className="btn btn-solid" onClick={() => void saveLesson()}>
-                  Save lesson
+                <button
+                  type="button"
+                  className="btn btn-solid"
+                  disabled={savingLesson}
+                  onClick={() => void saveLesson()}
+                >
+                  {savingLesson ? "Saving…" : "Save lesson"}
                 </button>
-                <button type="button" className="btn btn-line" onClick={() => void restoreLesson()}>
+                <button
+                  type="button"
+                  className="btn btn-line"
+                  disabled={savingLesson}
+                  onClick={() => {
+                    setDraft(null);
+                    setEditorError("");
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-line"
+                  disabled={savingLesson}
+                  onClick={() => void restoreLesson()}
+                >
                   Restore original
                 </button>
               </div>

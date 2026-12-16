@@ -325,6 +325,13 @@ export function readLessonEdit(courseSlug: string, lessonSlug: string): LessonEd
 }
 
 export async function saveLessonEdit(edit: LessonEdit): Promise<{ ok: true } | { ok: false; message: string }> {
+  const { data: sessionData } = await supabase.auth.getSession();
+  if (!sessionData.session) {
+    return {
+      ok: false,
+      message: "Your Supabase admin session is not active. Sign out and sign back in at /admin/login to save changes.",
+    };
+  }
   const { error } = await supabase.from("lessons").upsert(
     {
       course_slug: edit.courseSlug,
