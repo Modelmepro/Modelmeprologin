@@ -116,6 +116,8 @@ function parseRemoteChapter(row: RemoteChapterRow): CachedChapter {
 }
 
 export async function syncLessonsFromSupabase(): Promise<void> {
+  const { data: sessionData } = await supabase.auth.getSession();
+  if (!sessionData.session) return;
   const [lessonsRes, chaptersRes] = await Promise.all([
     supabase
       .from("lessons")
