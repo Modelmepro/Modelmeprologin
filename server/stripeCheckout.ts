@@ -47,11 +47,11 @@ function sessionFields(plan: PlanId, origin: string): URLSearchParams {
   fields.set("ui_mode", "hosted_page");
   fields.set("billing_address_collection", "auto");
   fields.set("phone_number_collection[enabled]", "false");
-  fields.set("automatic_tax[enabled]", "false");
+  fields.set("automatic_tax[enabled]", "true");
   fields.set("allow_promotion_codes", "true");
   fields.set("submit_type", "auto");
   fields.set("saved_payment_method_options[payment_method_save]", "enabled");
-  fields.set("integration_identifier", "hosted_web_0001");
+  fields.set("integration_identifier", "hosted_web_0002");
   fields.set("origin_context", "web");
   fields.set("success_url", `${origin}/checkout?session_id={CHECKOUT_SESSION_ID}`);
   fields.set("cancel_url", `${origin}/checkout`);
