@@ -86,7 +86,7 @@ export function PurchaseProvider({ children }: { children: ReactNode }) {
     }
     setPurchase(null);
     setStorageError(null);
-    setNotice(existing ? "The plan was cleared." : "Choose a plan.");
+    setNotice(existing ? "Purchase record cleared." : "");
   }, []);
 
   const value = useMemo(

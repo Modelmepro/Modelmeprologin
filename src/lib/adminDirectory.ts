@@ -51,13 +51,13 @@ type RemoteAgencyRow = {
 const DEMO_MODELS: AdminModelProfile[] = [
   { id: "demo-m1", name: "Camila Reyes", stageName: "Camila R.", email: "camila.reyes@demo.modelmepro.co", age: 21, location: "Los Angeles, CA", heightInches: 69, weightLbs: 122, category: "Editorial", plan: "Full program" },
   { id: "demo-m2", name: "Naomi Brooks", stageName: "Naomi B.", email: "naomi.brooks@demo.modelmepro.co", age: 24, location: "New York, NY", heightInches: 71, weightLbs: 130, category: "Runway", plan: "Full program" },
-  { id: "demo-m3", name: "Sienna Morales", stageName: "Sienna M.", email: "sienna.morales@demo.modelmepro.co", age: 19, location: "Miami, FL", heightInches: 67, weightLbs: 114, category: "Commercial", plan: "Four-payment plan" },
+  { id: "demo-m3", name: "Sienna Morales", stageName: "Sienna M.", email: "sienna.morales@demo.modelmepro.co", age: 19, location: "Miami, FL", heightInches: 67, weightLbs: 114, category: "Commercial", plan: "Full program" },
   { id: "demo-m4", name: "Maya Lin", stageName: "Maya L.", email: "maya.lin@demo.modelmepro.co", age: 26, location: "Chicago, IL", heightInches: 68, weightLbs: 118, category: "Beauty", plan: "Full program" },
   { id: "demo-m5", name: "Jordan Ellis", stageName: "Jordan E.", email: "jordan.ellis@demo.modelmepro.co", age: 28, location: "Atlanta, GA", heightInches: 73, weightLbs: 168, category: "Editorial", plan: "Full program" },
-  { id: "demo-m6", name: "Tessa Vance", stageName: "Tessa V.", email: "tessa.vance@demo.modelmepro.co", age: 22, location: "Austin, TX", heightInches: 66, weightLbs: 112, category: "Commercial", plan: "Four-payment plan" },
+  { id: "demo-m6", name: "Tessa Vance", stageName: "Tessa V.", email: "tessa.vance@demo.modelmepro.co", age: 22, location: "Austin, TX", heightInches: 66, weightLbs: 112, category: "Commercial", plan: "Full program" },
   { id: "demo-m7", name: "Elena Novak", stageName: "Elena N.", email: "elena.novak@demo.modelmepro.co", age: 31, location: "New York, NY", heightInches: 70, weightLbs: 128, category: "Runway", plan: "Full program" },
   { id: "demo-m8", name: "Devon Cole", stageName: "Devon C.", email: "devon.cole@demo.modelmepro.co", age: 25, location: "Los Angeles, CA", heightInches: 72, weightLbs: 162, category: "Fitness", plan: "Full program" },
-  { id: "demo-m9", name: "Amara Okafor", stageName: "Amara O.", email: "amara.okafor@demo.modelmepro.co", age: 23, location: "Seattle, WA", heightInches: 70, weightLbs: 134, category: "Editorial", plan: "Four-payment plan" },
+  { id: "demo-m9", name: "Amara Okafor", stageName: "Amara O.", email: "amara.okafor@demo.modelmepro.co", age: 23, location: "Seattle, WA", heightInches: 70, weightLbs: 134, category: "Editorial", plan: "Full program" },
   { id: "demo-m10", name: "Hana Sato", stageName: "Hana S.", email: "hana.sato@demo.modelmepro.co", age: 29, location: "Miami, FL", heightInches: 65, weightLbs: 108, category: "Beauty", plan: "Free profile" },
 ];
 

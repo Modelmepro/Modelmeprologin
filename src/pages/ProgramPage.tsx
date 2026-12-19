@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { AccountNeeded } from "../components/AccountNeeded";
 import { CourseIndex } from "../components/CourseIndex";
 import { LessonLock } from "../components/LessonLock";
-import { ScheduleTable } from "../components/ScheduleTable";
 import { INCLUDED, PLANS } from "../content/program";
 import { usePurchase } from "../context/PurchaseContext";
 import { readAdminSession } from "../lib/admin";
@@ -23,10 +22,6 @@ type ProgramCopy = {
   upfrontSummary: string;
   upfrontPoints: string[];
   upfrontButton: string;
-  installName: string;
-  installPrice: string;
-  installSummary: string;
-  installButton: string;
   includedTitle: string;
   included: string[];
 };
@@ -34,21 +29,17 @@ type ProgramCopy = {
 const ORIGINAL: ProgramCopy = {
   eyebrow: "Model Me Pro LLC · Lesson",
   title: "The lesson is $1,200.",
-  lede: "One lesson. Two ways to pay the same total. Pay $1,200 upfront, or pay over time on the four-payment plan. The schedule is the plan, not a hidden fee.",
+  lede: "One lesson. One-time payment of $1,200 at enrollment. Flexible payment options, including Affirm, are available at checkout.",
   motto: "You work with Model Me Pro not for Model Me Pro.",
   upfrontName: PLANS.upfront.name,
   upfrontPrice: PLANS.upfront.amountLabel,
   upfrontSummary: PLANS.upfront.summary,
   upfrontPoints: [
-    "Due at enrollment.",
-    "Same lessons as the four-payment plan.",
-    "Lessons open when this plan is chosen.",
+    "One-time payment of $1,200 at enrollment.",
+    "Full access to every lesson.",
+    "Lessons open once payment is complete.",
   ],
-  upfrontButton: "Choose pay in full",
-  installName: PLANS.installments.name,
-  installPrice: PLANS.installments.amountLabel,
-  installSummary: PLANS.installments.summary,
-  installButton: "Choose the four-payment plan",
+  upfrontButton: "Continue to checkout",
   includedTitle: "Included",
   included: [...INCLUDED],
 };
@@ -62,6 +53,7 @@ function stringsOf(value: unknown, length: number): string[] | null {
 
 function isProgramCopy(value: unknown): value is ProgramCopy {
   if (!value || typeof value !== "object") return false;
+  if ("installName" in value) return false;
   const copy = value as Partial<ProgramCopy>;
   const points = stringsOf(copy.upfrontPoints, ORIGINAL.upfrontPoints.length);
   const included = stringsOf(copy.included, ORIGINAL.included.length);
@@ -75,10 +67,6 @@ function isProgramCopy(value: unknown): value is ProgramCopy {
     typeof copy.upfrontSummary === "string" &&
     points !== null &&
     typeof copy.upfrontButton === "string" &&
-    typeof copy.installName === "string" &&
-    typeof copy.installPrice === "string" &&
-    typeof copy.installSummary === "string" &&
-    typeof copy.installButton === "string" &&
     typeof copy.includedTitle === "string" &&
     included !== null
   );
@@ -280,57 +268,8 @@ export function ProgramPage() {
                   <li key={point}>{point}</li>
                 ))}
               </ul>
-              <Link className="btn btn-solid" to="/checkout?plan=upfront">
+              <Link className="btn btn-solid" to="/checkout">
                 {shown.upfrontButton}
-              </Link>
-            </>
-          )}
-        </article>
-        <article className="plan-card" id="four-payment-plan">
-          {editing ? (
-            <>
-              <div className="field">
-                <label htmlFor="program-install-name">Four-payment name</label>
-                <input
-                  id="program-install-name"
-                  value={draft.installName}
-                  onChange={(event) => setDraft({ ...draft, installName: event.target.value })}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="program-install-price">Four-payment price</label>
-                <input
-                  id="program-install-price"
-                  value={draft.installPrice}
-                  onChange={(event) => setDraft({ ...draft, installPrice: event.target.value })}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="program-install-summary">Four-payment summary</label>
-                <textarea
-                  id="program-install-summary"
-                  rows={3}
-                  value={draft.installSummary}
-                  onChange={(event) => setDraft({ ...draft, installSummary: event.target.value })}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="program-install-button">Four-payment button</label>
-                <input
-                  id="program-install-button"
-                  value={draft.installButton}
-                  onChange={(event) => setDraft({ ...draft, installButton: event.target.value })}
-                />
-              </div>
-            </>
-          ) : (
-            <>
-              <p className="eyebrow">{shown.installName}</p>
-              <p className="price">{shown.installPrice}</p>
-              <p>{shown.installSummary}</p>
-              <ScheduleTable />
-              <Link className="btn btn-line" to="/checkout?plan=installments">
-                {shown.installButton}
               </Link>
             </>
           )}

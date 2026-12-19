@@ -211,7 +211,7 @@ export function FeedPage() {
     lede: "This is where members and verified agencies write to each other. Say hello when you see someone you like.",
     lockTitle: "The feed is for people in the lesson.",
     lockBody:
-      "Buy the lesson, pay in full or in four payments, or come in as a verified agency. A free profile lets you look. Posting starts with the lesson.",
+      "Buy the lesson ($1,200 one-time payment) or come in as a verified agency. A free profile lets you look. Posting starts with the lesson.",
     checkout: "Checkout",
     agencyRegister: "Agency registration",
     pending: "Verification in Progress. Feed access stays closed.",

@@ -1,6 +1,6 @@
 export const STORAGE_KEY = "mmp.demoPurchase.v1";
 
-export type PlanId = "upfront" | "installments";
+export type PlanId = "upfront";
 
 export type PurchaseRecord = {
   plan: PlanId;
@@ -15,7 +15,6 @@ export function hasRecordedPayment(record: PurchaseRecord | null | undefined): b
 }
 
 export const PROGRAM_PRICE = 1200;
-export const INSTALLMENT_AMOUNT = 300;
 
 export const PLANS: Record<
   PlanId,
@@ -28,29 +27,15 @@ export const PLANS: Record<
 > = {
   upfront: {
     id: "upfront",
-    name: "Pay in full",
+    name: "One-time payment",
     amountLabel: "$1,200",
     summary:
-      "One payment of $1,200 at enrollment. Same lesson as the four-payment plan. Nothing extra is added.",
-  },
-  installments: {
-    id: "installments",
-    name: "Four-payment plan",
-    amountLabel: "4 × $300",
-    summary:
-      "The same $1,200, paid as four payments of $300. This schedule is the plan. It is not a fee on top of the lesson.",
+      "One payment of $1,200 at enrollment. Flexible payment options, including Affirm, are available at checkout.",
   },
 };
 
-export const INSTALLMENT_SCHEDULE = [
-  { id: "1", label: "Payment 1", when: "At enrollment", amount: 300 },
-  { id: "2", label: "Payment 2", when: "30 days after enrollment", amount: 300 },
-  { id: "3", label: "Payment 3", when: "60 days after enrollment", amount: 300 },
-  { id: "4", label: "Payment 4", when: "90 days after enrollment", amount: 300 },
-] as const;
-
 export function isPlanId(value: string | null): value is PlanId {
-  return value === "upfront" || value === "installments";
+  return value === "upfront";
 }
 
 export function formatDollars(amount: number): string {
@@ -78,7 +63,7 @@ export function isPurchaseRecord(value: unknown): value is PurchaseRecord {
   if (!value || typeof value !== "object") return false;
   const record = value as Partial<PurchaseRecord>;
   return (
-    (record.plan === "upfront" || record.plan === "installments") &&
+    record.plan === "upfront" &&
     typeof record.name === "string" &&
     typeof record.email === "string" &&
     typeof record.recordedAt === "string" &&

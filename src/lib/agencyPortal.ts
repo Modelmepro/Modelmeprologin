@@ -274,7 +274,7 @@ function paidModelIds(): Set<string> {
       const profiles = JSON.parse(profilesRaw) as Array<{ id?: string; plan?: string }>;
       if (Array.isArray(profiles)) {
         for (const profile of profiles) {
-          if (profile && typeof profile.id === "string" && (profile.plan === "upfront" || profile.plan === "installments")) {
+          if (profile && typeof profile.id === "string" && profile.plan === "upfront") {
             ids.add(profile.id);
           }
         }

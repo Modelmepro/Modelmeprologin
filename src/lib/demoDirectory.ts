@@ -82,7 +82,7 @@ function isProfile(value: unknown): value is BuyerProfile {
     typeof profile.id === "string" &&
     typeof profile.name === "string" &&
     typeof profile.email === "string" &&
-    (profile.plan === "upfront" || profile.plan === "installments") &&
+    profile.plan === "upfront" &&
     typeof profile.recordedAt === "string" &&
     Array.isArray(profile.locations) &&
     profile.locations.every((item) => typeof item === "string")

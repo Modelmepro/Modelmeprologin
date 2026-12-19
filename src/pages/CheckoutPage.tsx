@@ -12,15 +12,14 @@ export function CheckoutPage() {
   usePageTitle("Checkout · Model Me Pro");
   const editor = usePageCopy("mmp.page.checkout.v1", {
     eyebrow: "Checkout",
-    title: "It’s your choice.",
-    lede: "",
+    title: "The lesson is $1,200.",
+    lede: "One-time payment. Flexible payment options, including Affirm, are available at checkout.",
     fullPayment: "Full payment $1,200",
-    payOverTime: "Pay over time",
   });
   const copy = editor.shown;
   const { recordPurchase } = usePurchase();
   const [params, setParams] = useSearchParams();
-  const [busy, setBusy] = useState<PlanId | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -33,13 +32,13 @@ export function CheckoutPage() {
       if (cancelled) return;
       if (
         data.paid &&
-        (data.plan === "upfront" || data.plan === "installments") &&
+        data.plan === "upfront" &&
         typeof data.paidAt === "string" &&
         data.paidAt.length > 0
       ) {
         const account = readFreeProfile();
         recordPurchase({
-          plan: data.plan,
+          plan: "upfront",
           name: account?.name || account?.stageName || "",
           email: "",
           paidAt: data.paidAt,
@@ -56,7 +55,7 @@ export function CheckoutPage() {
 
   async function openStripe(plan: PlanId) {
     setError("");
-    setBusy(plan);
+    setBusy(true);
     try {
       const response = await fetch("/api/checkout", {
         method: "POST",
@@ -66,13 +65,13 @@ export function CheckoutPage() {
       const data = (await response.json()) as { url?: string };
       if (!response.ok || typeof data.url !== "string" || !data.url.startsWith("https://checkout.stripe.com/")) {
         setError("The payment form could not be opened.");
-        setBusy(null);
+        setBusy(false);
         return;
       }
       window.location.assign(data.url);
     } catch {
       setError("The payment form could not be opened.");
-      setBusy(null);
+      setBusy(false);
     }
   }
 
@@ -81,18 +80,11 @@ export function CheckoutPage() {
   return (
     <div className="wrap page-pad checkout-page">
       <h1>{copy.title}</h1>
+      {copy.lede ? <p className="lede">{copy.lede}</p> : null}
       {error ? <p className="field-error">{error}</p> : null}
       <div className="checkout-choices">
-        <button type="button" className="btn btn-solid" disabled={busy !== null} onClick={() => openStripe("upfront")}>
+        <button type="button" className="btn btn-solid" disabled={busy} onClick={() => openStripe("upfront")}>
           {copy.fullPayment}
-        </button>
-        <button
-          type="button"
-          className="btn btn-solid"
-          disabled={busy !== null}
-          onClick={() => openStripe("installments")}
-        >
-          {copy.payOverTime}
         </button>
       </div>
     </div>
