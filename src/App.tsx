@@ -9,7 +9,9 @@ import { PurchaseProvider } from "./context/PurchaseContext";
 import { AdminHomePage, AdminLoginPage } from "./pages/AdminPages";
 import { AboutPage } from "./pages/AboutPage";
 import { AgencyAdminPage, AgencyDirectoryPage, AgencyRegisterPage } from "./pages/AgencyPages";
+import { CheckoutCancelPage } from "./pages/CheckoutCancelPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
+import { CheckoutSuccessPage } from "./pages/CheckoutSuccessPage";
 import { CreateProfilePage } from "./pages/CreateProfilePage";
 import { ContributePage } from "./pages/ContributePage";
 import { CoursePage } from "./pages/CoursePage";
@@ -52,6 +54,8 @@ export function App() {
             <Route index element={<HomePage />} />
             <Route path="program" element={<ProgramPage />} />
             <Route path="checkout" element={<CheckoutPage />} />
+            <Route path="checkout/success" element={<CheckoutSuccessPage />} />
+            <Route path="checkout/cancel" element={<CheckoutCancelPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="create-profile" element={<CreateProfilePage />} />
             <Route path="feed" element={<FeedPage />} />

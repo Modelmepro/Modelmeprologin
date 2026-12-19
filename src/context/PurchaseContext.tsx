@@ -7,21 +7,33 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { fetchOwnAccess, type AccountRole } from "../lib/accountAuth";
 import { readAdminSession, subscribeAdmin } from "../lib/admin";
+import { supabase } from "../lib/supabaseClient";
 import {
   PLANS,
   STORAGE_KEY,
-  hasRecordedPayment,
   isPurchaseRecord,
   type PlanId,
   type PurchaseRecord,
 } from "../content/program";
 
+export type AuthUserSummary = {
+  id: string;
+  email: string;
+  displayName: string;
+  role: AccountRole | null;
+};
+
 type PurchaseContextValue = {
   purchase: PurchaseRecord | null;
+  hasAccess: boolean;
+  accessLoading: boolean;
+  authUser: AuthUserSummary | null;
   isOpen: boolean;
   storageError: string | null;
   notice: string;
+  refreshAccess: () => Promise<boolean>;
   recordPurchase: (input: { plan: PlanId; name: string; email: string; paidAt?: string }) => boolean;
   resetPurchase: () => void;
 };
@@ -41,11 +53,54 @@ function readStored(): PurchaseRecord | null {
 
 export function PurchaseProvider({ children }: { children: ReactNode }) {
   const [purchase, setPurchase] = useState<PurchaseRecord | null>(() => readStored());
+  const [hasAccess, setHasAccess] = useState(false);
+  const [accessLoading, setAccessLoading] = useState(true);
+  const [authUser, setAuthUser] = useState<AuthUserSummary | null>(null);
   const [storageError, setStorageError] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [adminOn, setAdminOn] = useState(() => Boolean(readAdminSession()));
 
   useEffect(() => subscribeAdmin(() => setAdminOn(Boolean(readAdminSession()))), []);
+
+  const refreshAccess = useCallback(async (): Promise<boolean> => {
+    try {
+      const state = await fetchOwnAccess();
+      if (state.signedIn && state.userId) {
+        setAuthUser({
+          id: state.userId,
+          email: state.email ?? "",
+          displayName: state.displayName,
+          role: state.role,
+        });
+        setHasAccess(state.hasAccess);
+        setAccessLoading(false);
+        return state.hasAccess;
+      }
+      setAuthUser(null);
+      setHasAccess(false);
+      setAccessLoading(false);
+      return false;
+    } catch {
+      setAccessLoading(false);
+      return false;
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshAccess();
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        setAuthUser(null);
+        setHasAccess(false);
+        setAccessLoading(false);
+        return;
+      }
+      if (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+        void refreshAccess();
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [refreshAccess]);
 
   useEffect(() => {
     function onStorage(event: StorageEvent) {
@@ -92,13 +147,17 @@ export function PurchaseProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       purchase,
-      isOpen: hasRecordedPayment(purchase) || adminOn,
+      hasAccess,
+      accessLoading,
+      authUser,
+      isOpen: hasAccess || adminOn || authUser?.role === "admin",
       storageError,
       notice,
+      refreshAccess,
       recordPurchase,
       resetPurchase,
     }),
-    [adminOn, notice, purchase, recordPurchase, resetPurchase, storageError],
+    [accessLoading, adminOn, authUser, hasAccess, notice, purchase, recordPurchase, refreshAccess, resetPurchase, storageError],
   );
 
   return <PurchaseContext.Provider value={value}>{children}</PurchaseContext.Provider>;

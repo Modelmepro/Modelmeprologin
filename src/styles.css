@@ -445,7 +445,8 @@ h1, h2, h3, p { margin: 0; }
 .admin-home.wrap,
 .admin-login.wrap,
 .course-page.wrap,
-.lesson-page.wrap {
+.lesson-page.wrap,
+.checkout-page.wrap {
   width: min(36rem, calc(100% - 44vw));
   margin-left: max(1.25rem, 4vw);
   margin-right: auto;
@@ -842,7 +843,8 @@ h1, h2, h3, p { margin: 0; }
   .admin-home.wrap,
   .admin-login.wrap,
   .course-page.wrap,
-  .lesson-page.wrap { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; }
+  .lesson-page.wrap,
+  .checkout-page.wrap { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; }
   .hero { min-height: 0; display: block; }
   .hero::after { display: none; }
   .hero img { position: relative; height: 62vh; object-position: 70% 20%; }

@@ -258,11 +258,24 @@ export function agencyAuthor(agency: AgencyAccount): FeedAuthor | null {
   return { id: `agency:${agency.id}`, kind: "agency", name: agency.companyName };
 }
 
-export function feedAuthors(purchase: PurchaseRecord | null): FeedAuthor[] {
+export function feedAuthors(
+  purchase: PurchaseRecord | null,
+  hasAccess = false,
+  authUser: { id: string; displayName: string } | null = null,
+): FeedAuthor[] {
   const authors: FeedAuthor[] = [];
   const admin = readAdminSession();
   if (admin) authors.push({ id: `admin:${admin.id}`, kind: "member", name: admin.name });
-  if (purchase && hasRecordedPayment(purchase)) authors.push(memberAuthor(purchase));
+  if (hasAccess && authUser) {
+    const free = readFreeProfile();
+    authors.push({
+      id: `member:${authUser.id}`,
+      kind: "member",
+      name: free?.stageName || free?.name || authUser.displayName || "Member",
+    });
+  } else if (purchase && hasRecordedPayment(purchase) && hasAccess) {
+    authors.push(memberAuthor(purchase));
+  }
   const agency = readAgencySession();
   if (agency) {
     const author = agencyAuthor(agency);

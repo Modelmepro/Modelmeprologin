@@ -221,10 +221,10 @@ export function FeedPage() {
     agencyAccess: "Verified agency profile. Feed access is open. There is no booking fee.",
   });
   const copy = editor.shown;
-  const { purchase } = usePurchase();
+  const { purchase, hasAccess, authUser } = usePurchase();
   const revision = useFeedRevision();
   const posts = readPosts();
-  const authors = feedAuthors(purchase);
+  const authors = feedAuthors(purchase, hasAccess, authUser);
   const free = readFreeProfile();
   const agency = readAgencySession();
   void revision;

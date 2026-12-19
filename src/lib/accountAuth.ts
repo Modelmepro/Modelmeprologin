@@ -118,19 +118,70 @@ async function outcomeFromSession(
 
 async function readOwnProfile(
   userId: string,
-): Promise<{ ok: true; profile: { role: AccountRole; displayName: string } } | { ok: false; message: string }> {
-  const filtered = await supabase.from("profiles").select("role, display_name").eq("id", userId).limit(1);
+): Promise<
+  | { ok: true; profile: { role: AccountRole; displayName: string; hasAccess: boolean } }
+  | { ok: false; message: string }
+> {
+  const filtered = await supabase
+    .from("profiles")
+    .select("role, display_name, has_access")
+    .eq("id", userId)
+    .limit(1);
   const result =
     filtered.error && /column/i.test(filtered.error.message)
-      ? await supabase.from("profiles").select("role, display_name").limit(1)
+      ? await supabase.from("profiles").select("role, display_name").eq("id", userId).limit(1)
       : filtered;
   if (result.error) return { ok: false, message: result.error.message };
-  const row = result.data?.[0];
+  const row = result.data?.[0] as { role?: unknown; display_name?: unknown; has_access?: unknown } | undefined;
   if (!row) return { ok: false, message: "This account has no profile yet." };
   const role = row.role === "admin" || row.role === "agent" || row.role === "model" ? row.role : "model";
   const displayName =
     typeof row.display_name === "string" && row.display_name.trim().length > 0 ? row.display_name.trim() : "Account";
-  return { ok: true, profile: { role, displayName } };
+  const hasAccess = row.has_access === true;
+  return { ok: true, profile: { role, displayName, hasAccess } };
+}
+
+export type AuthAccessState = {
+  signedIn: boolean;
+  userId: string | null;
+  email: string | null;
+  displayName: string;
+  role: AccountRole | null;
+  hasAccess: boolean;
+};
+
+export async function fetchOwnAccess(): Promise<AuthAccessState> {
+  const { data } = await supabase.auth.getSession();
+  const user = data.session?.user;
+  if (!user) {
+    return {
+      signedIn: false,
+      userId: null,
+      email: null,
+      displayName: "",
+      role: null,
+      hasAccess: false,
+    };
+  }
+  const profile = await readOwnProfile(user.id);
+  if (!profile.ok) {
+    return {
+      signedIn: true,
+      userId: user.id,
+      email: user.email ?? null,
+      displayName: user.email ?? "Account",
+      role: null,
+      hasAccess: false,
+    };
+  }
+  return {
+    signedIn: true,
+    userId: user.id,
+    email: user.email ?? null,
+    displayName: profile.profile.displayName,
+    role: profile.profile.role,
+    hasAccess: profile.profile.hasAccess,
+  };
 }
 
 async function applySignedInProfile(userId: string) {
